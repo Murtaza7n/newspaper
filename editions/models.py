@@ -45,3 +45,14 @@ class Page(models.Model):
 
     def __str__(self) -> str:
         return f"{self.issue} - Page {self.order}"
+
+
+class Document(models.Model):
+    """Generic uploaded document for a newspaper file of any extension, tied to a city."""
+    city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='documents')
+    name = models.CharField(max_length=200)
+    file = models.FileField(upload_to='documents/')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return self.name

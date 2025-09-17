@@ -3,8 +3,7 @@ from django.urls import reverse
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 from datetime import date
-import fitz  # PyMuPDF
-from .models import City, Issue, Page
+from .models import City, Issue, Page, Document
 from django.core.files.base import ContentFile
 
 
@@ -18,6 +17,7 @@ def homepage(request: HttpRequest) -> HttpResponse:
             first_page = issue.pages.order_by('order').first()
             if first_page and first_page.image:
                 preview_url = first_page.image.url
+        # Fallback to city image only (avoid using document file as an image)
         if not preview_url and c.image:
             preview_url = c.image.url
         city_cards.append({ 'city': c, 'preview_url': preview_url })
@@ -48,6 +48,8 @@ def archive(request: HttpRequest) -> HttpResponse:
 def upload_issue(request: HttpRequest) -> HttpResponse:
     cities = City.objects.order_by('name')
     if request.method == 'POST' and request.FILES.get('pdf'):
+        # Import PyMuPDF lazily so the app can run without it unless uploading
+        import fitz  # PyMuPDF
         city_id = request.POST.get('city_id')
         issue_date = request.POST.get('date')
         city = get_object_or_404(City, id=city_id)
@@ -74,8 +76,18 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     city = get_object_or_404(City, slug=slug)
     issue = Issue.objects.filter(city=city).order_by('-date').first()
     pages = list(issue.pages.all()) if issue else []
+    latest_document = Document.objects.filter(city=city).order_by('-uploaded_at').first()
+    doc_is_pdf = False
+    doc_is_image = False
+    if latest_document:
+        url_lower = latest_document.file.url.lower()
+        doc_is_pdf = url_lower.endswith('.pdf')
+        doc_is_image = any(url_lower.endswith(ext) for ext in ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff'])
     return render(request, 'city_detail.html', {
         'city': city,
         'issue': issue,
         'pages': pages,
+        'latest_document': latest_document,
+        'doc_is_pdf': doc_is_pdf,
+        'doc_is_image': doc_is_image,
     })

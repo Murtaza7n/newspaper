@@ -12,6 +12,11 @@
         .card .content { padding:12px; }
         .pages { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
         .pages img { width:100%; border:1px solid #ddd; border-radius:4px; }
+        .doc-box { margin-top: 12px; padding: 12px; background:#f5f5f7; border:1px solid #e5e5e5; border-radius:6px; }
+        .pdf-frame { width: 100%; height: 80vh; border: 1px solid #dcdcdc; border-radius: 6px; background:#fff; }
+        .pdfjs-viewer { width:100%; border:1px solid #dcdcdc; border-radius:6px; background:#fff; padding:12px; }
+        .pdfjs-page { margin: 0 auto 12px auto; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-radius: 4px; overflow: hidden; }
+        .file-frame { width: 100%; height: 60vh; border: 1px dashed #d0d0d0; border-radius: 6px; display:flex; align-items:center; justify-content:center; background:#fff; }
     </style>
 </head>
 <body>
@@ -37,6 +42,53 @@
                 </div>
             {% else %}
                 <p>Please upload an issue for this city.</p>
+            {% endif %}
+            {% if latest_document %}
+                <div class="doc-box">
+                    <h4 style="margin-top:0">Latest document for {{ city.name }}</h4>
+                    {% if doc_is_pdf %}
+                        <div id="pdfjs-viewer" class="pdfjs-viewer"></div>
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+                        <script>
+                        (function(){
+                            const url = "{{ latest_document.file.url }}";
+                            const container = document.getElementById('pdfjs-viewer');
+                            if (!window['pdfjsLib']) { return; }
+                            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+                            pdfjsLib.getDocument(url).promise.then(function(pdf){
+                                const renderPage = function(pageNumber){
+                                    pdf.getPage(pageNumber).then(function(page){
+                                        const viewport = page.getViewport({ scale: 1.2 });
+                                        const canvas = document.createElement('canvas');
+                                        canvas.className = 'pdfjs-page';
+                                        const context = canvas.getContext('2d');
+                                        canvas.height = viewport.height;
+                                        canvas.width = viewport.width;
+                                        container.appendChild(canvas);
+                                        page.render({ canvasContext: context, viewport: viewport }).promise.then(function(){
+                                            if (pageNumber < pdf.numPages) renderPage(pageNumber + 1);
+                                        });
+                                    });
+                                };
+                                renderPage(1);
+                            }).catch(function(){
+                                container.innerHTML = '<div class="file-frame"><div>Unable to display PDF. <a href="'+url+'" target="_blank">Open in new tab</a></div></div>';
+                            });
+                        })();
+                        </script>
+                    {% elif doc_is_image %}
+                        <div class="pages" style="grid-template-columns: 1fr;">
+                            <img src="{{ latest_document.file.url }}" alt="{{ latest_document.name }}" />
+                        </div>
+                    {% else %}
+                        <div class="file-frame">
+                            <div>
+                                <div style="font-weight:bold; margin-bottom:6px;">{{ latest_document.name }}</div>
+                                <a href="{{ latest_document.file.url }}" target="_blank">Download / Open</a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
             {% endif %}
         </div>
     </div>
