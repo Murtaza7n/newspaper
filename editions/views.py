@@ -1,9 +1,10 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from datetime import date
-from .models import City, Issue, Page, Document
+from .models import City, Issue, Page, Document, Article
 from django.core.files.base import ContentFile
 
 
@@ -76,6 +77,7 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     city = get_object_or_404(City, slug=slug)
     issue = Issue.objects.filter(city=city).order_by('-date').first()
     pages = list(issue.pages.all()) if issue else []
+    top_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:6])
     latest_document = Document.objects.filter(city=city).order_by('-uploaded_at').first()
     doc_is_pdf = False
     doc_is_image = False
@@ -87,7 +89,13 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
         'city': city,
         'issue': issue,
         'pages': pages,
+        'top_articles': top_articles,
         'latest_document': latest_document,
         'doc_is_pdf': doc_is_pdf,
         'doc_is_image': doc_is_image,
     })
+
+
+def article_detail(request: HttpRequest, slug: str) -> HttpResponse:
+    article = get_object_or_404(Article, slug=slug)
+    return render(request, 'article_detail.html', { 'article': article })

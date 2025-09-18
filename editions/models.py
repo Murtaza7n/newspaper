@@ -56,3 +56,33 @@ class Document(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class Article(models.Model):
+    city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='articles', blank=True, null=True)
+    title = models.CharField(max_length=200)
+    summary = models.TextField(blank=True)
+    body = models.TextField()
+    image = models.ImageField(upload_to='articles/', blank=True, null=True)
+    slug = models.SlugField(max_length=220, unique=True, blank=True)
+    is_global = models.BooleanField(default=False, help_text="Show this article on all city pages")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            city_part = self.city.slug if self.city else 'all-cities'
+            base = slugify(f"{city_part}-{self.title}")[:220]
+            slug_candidate = base
+            counter = 2
+            # Ensure slug uniqueness without relying on DB errors
+            from django.db.models import Q  # local import to avoid cycles
+            while Article.objects.filter(Q(slug=slug_candidate)).exists():
+                suffix = f"-{counter}"
+                slug_candidate = f"{base[:220 - len(suffix)]}{suffix}"
+                counter += 1
+            self.slug = slug_candidate
+        super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        return self.title

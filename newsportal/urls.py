@@ -26,4 +26,5 @@ urlpatterns = [
     path('archive/', ed_views.archive, name='archive'),
     path('upload/', ed_views.upload_issue, name='upload_issue'),
     path('city/<slug:slug>/', ed_views.city_detail, name='city_detail'),
+    path('article/<slug:slug>/', ed_views.article_detail, name='article_detail'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

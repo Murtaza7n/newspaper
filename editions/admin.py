@@ -3,7 +3,7 @@ from django.urls import path
 from django.shortcuts import redirect, render
 from django.db import transaction
 from django.core.files.base import ContentFile
-from .models import City, Issue, Page, Document
+from .models import City, Issue, Page, Document, Article
 from .forms import IssueUploadForm
 
 
@@ -88,3 +88,11 @@ class DocumentAdmin(admin.ModelAdmin):
     list_filter = ("city",)
     search_fields = ("name",)
     fields = ("city", "name", "file")
+
+
+@admin.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display = ("title", "city", "created_at")
+    list_filter = ("city",)
+    search_fields = ("title", "summary", "body")
+    fields = ("is_global", "city", "title", "summary", "body", "image")
