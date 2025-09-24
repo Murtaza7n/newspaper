@@ -21,6 +21,7 @@ class Issue(models.Model):
     city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='issues')
     date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
+    external_url = models.URLField(blank=True, help_text="Optional link to full ePaper or external site")
 
     class Meta:
         unique_together = ('city', 'date')
@@ -47,6 +48,31 @@ class Page(models.Model):
         return f"{self.issue} - Page {self.order}"
 
 
+class PageHotspot(models.Model):
+    """Clickable region on a newspaper Page image that links to details."""
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name='hotspots')
+    title = models.CharField(max_length=200, blank=True)
+    x_pct = models.FloatField(help_text="Left position as % of image width (0-100)")
+    y_pct = models.FloatField(help_text="Top position as % of image height (0-100)")
+    w_pct = models.FloatField(help_text="Width as % of image width (0-100)")
+    h_pct = models.FloatField(help_text="Height as % of image height (0-100)")
+    article = models.ForeignKey('Article', on_delete=models.SET_NULL, blank=True, null=True)
+    link_url = models.URLField(blank=True, help_text="If set, overrides article link")
+
+    class Meta:
+        ordering = ['page', 'id']
+
+    def __str__(self) -> str:
+        return self.title or f"Hotspot on {self.page}"
+
+    def get_target_url(self) -> str:
+        if self.link_url:
+            return self.link_url
+        if self.article:
+            return f"/article/{self.article.slug}/"
+        return "#"
+
+
 class Document(models.Model):
     """Generic uploaded document for a newspaper file of any extension, tied to a city."""
     city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='documents')
@@ -57,6 +83,18 @@ class Document(models.Model):
     def __str__(self) -> str:
         return self.name
 
+
+def document_page_image_upload_to(instance, filename: str) -> str:
+    # Temporary stub kept for backward migration compatibility
+    try:
+        city_slug = getattr(getattr(instance, 'document', None), 'city', None).slug
+        doc_id = getattr(getattr(instance, 'document', None), 'id', None)
+        order = getattr(instance, 'order', 1)
+        if city_slug and doc_id:
+            return f"documents/{city_slug}/{doc_id}/pages/{order:03d}_{filename}"
+    except Exception:
+        pass
+    return f"documents/pages/{filename}"
 
 class Article(models.Model):
     city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='articles', blank=True, null=True)
@@ -83,6 +121,22 @@ class Article(models.Model):
                 counter += 1
             self.slug = slug_candidate
         super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Video(models.Model):
+    city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='videos', blank=True, null=True)
+    title = models.CharField(max_length=200)
+    summary = models.TextField(blank=True)
+    thumbnail = models.ImageField(upload_to='videos/', blank=True, null=True)
+    url = models.URLField(help_text="YouTube video or channel URL")
+    is_global = models.BooleanField(default=False, help_text="Show on all city pages")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
 
     def __str__(self) -> str:
         return self.title

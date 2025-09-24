@@ -118,6 +118,9 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
+# Optional: YouTube channel or playlist URL for the city page sidebar
+VIDEOS_CHANNEL_URL = ''
+
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 

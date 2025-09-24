@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>{{ city.name }} - {{ issue.date }} - Page {{ page.order }}</title>
+    <style>
+        body { margin:0; font-family: Arial, sans-serif; background:#f5f5f7; }
+        header { background:#0b1934; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
+        a { color:inherit; }
+        .wrap { padding: 12px; display:flex; justify-content:center; }
+        .sheet { position: relative; width: min(95vw, 1200px); }
+        .sheet img { width: 100%; height: auto; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.15); border-radius:6px; }
+        .hotspot { position: absolute; border: 2px solid transparent; transition: border-color 160ms ease, background-color 160ms ease; }
+        .hotspot:hover { border-color: #d40000; background-color: rgba(212,0,0,0.08); }
+        .footer { display:flex; justify-content:center; padding: 14px; }
+        .next { display:inline-block; background:#0b1934; color:#fff; padding:10px 14px; border-radius:6px; text-decoration:none; }
+    </style>
+</head>
+<body>
+<header>
+    <div><strong>{{ city.name }}</strong> — {{ issue.date }} — Page {{ page.order }}</div>
+    <nav>
+        <a href="/" style="color:#fff; margin-right:10px;">Home</a>
+        <a href="{% url 'city_detail' slug=city.slug %}" style="color:#fff;">Back to City</a>
+    </nav>
+</header>
+<div class="wrap">
+    <div class="sheet">
+        <img src="{{ page.image.url }}" alt="Page {{ page.order }}" />
+        {% for hs in page.hotspots.all %}
+            <a class="hotspot" href="{{ hs.get_target_url }}" target="_blank" rel="noopener noreferrer"
+               style="left: {{ hs.x_pct }}%; top: {{ hs.y_pct }}%; width: {{ hs.w_pct }}%; height: {{ hs.h_pct }}%;"></a>
+        {% endfor %}
+    </div>
+    
+</div>
+<div class="footer">
+    {% if next_page %}
+        <a class="next" href="{% url 'epaper_page' city_slug=city.slug year=issue.date.year month=issue.date.month day=issue.date.day order=next_page.order %}">Next Page →</a>
+    {% else %}
+        <span style="color:#666;">End of Edition</span>
+    {% endif %}
+    </div>
+</body>
+</html>
+
+

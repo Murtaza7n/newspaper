@@ -4,8 +4,10 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from datetime import date
-from .models import City, Issue, Page, Document, Article
+from .models import City, Issue, Page, Document, Article, Video
 from django.core.files.base import ContentFile
+from django.conf import settings
+from django.shortcuts import redirect
 
 
 def homepage(request: HttpRequest) -> HttpResponse:
@@ -48,24 +50,35 @@ def archive(request: HttpRequest) -> HttpResponse:
 
 def upload_issue(request: HttpRequest) -> HttpResponse:
     cities = City.objects.order_by('name')
-    if request.method == 'POST' and request.FILES.get('pdf'):
-        # Import PyMuPDF lazily so the app can run without it unless uploading
-        import fitz  # PyMuPDF
+    if request.method == 'POST' and request.FILES.getlist('files'):
         city_id = request.POST.get('city_id')
         issue_date = request.POST.get('date')
+        files = request.FILES.getlist('files')
+        if not files:
+            return redirect('upload_issue')
         city = get_object_or_404(City, id=city_id)
         with transaction.atomic():
             issue, _ = Issue.objects.get_or_create(city=city, date=issue_date)
-            # Clear existing pages if re-uploading
             issue.pages.all().delete()
-            pdf_file = request.FILES['pdf']
-            doc = fitz.open(stream=pdf_file.read(), filetype='pdf')
-            for page_index in range(doc.page_count):
-                page = doc.load_page(page_index)
-                pix = page.get_pixmap(dpi=200)
-                image_bytes = pix.tobytes('png')
-                page_obj = Page(issue=issue, order=page_index + 1)
-                page_obj.image.save(f"page_{page_index + 1}.png", ContentFile(image_bytes), save=True)
+            # Single PDF path
+            first_name = (files[0].name or '').lower()
+            if len(files) == 1 and first_name.endswith('.pdf'):
+                import fitz  # PyMuPDF
+                pdf_file = files[0]
+                doc = fitz.open(stream=pdf_file.read(), filetype='pdf')
+                for page_index in range(doc.page_count):
+                    page = doc.load_page(page_index)
+                    pix = page.get_pixmap(dpi=200)
+                    image_bytes = pix.tobytes('png')
+                    page_obj = Page(issue=issue, order=page_index + 1)
+                    page_obj.image.save(f"page_{page_index + 1}.png", ContentFile(image_bytes), save=True)
+            else:
+                # Treat provided files as images; save in provided order
+                order = 1
+                for f in files:
+                    page_obj = Page(issue=issue, order=order)
+                    page_obj.image.save(f.name, f, save=True)
+                    order += 1
         return redirect(reverse('homepage') + f"?city={city.slug}")
     return render(request, 'upload.html', {
         'cities': cities,
@@ -79,6 +92,7 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     pages = list(issue.pages.all()) if issue else []
     top_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:6])
     latest_document = Document.objects.filter(city=city).order_by('-uploaded_at').first()
+    doc_pages = []
     doc_is_pdf = False
     doc_is_image = False
     if latest_document:
@@ -91,11 +105,32 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
         'pages': pages,
         'top_articles': top_articles,
         'latest_document': latest_document,
+        'doc_pages': doc_pages,
         'doc_is_pdf': doc_is_pdf,
         'doc_is_image': doc_is_image,
+        'videos_channel_url': '',
     })
 
 
 def article_detail(request: HttpRequest, slug: str) -> HttpResponse:
     article = get_object_or_404(Article, slug=slug)
     return render(request, 'article_detail.html', { 'article': article })
+
+
+def epaper_page(request: HttpRequest, city_slug: str, year: int, month: int, day: int, order: int) -> HttpResponse:
+    city = get_object_or_404(City, slug=city_slug)
+    issue = get_object_or_404(Issue, city=city, date=date(year, month, day))
+    page = get_object_or_404(Page, issue=issue, order=order)
+    pages = list(issue.pages.order_by('order'))
+    next_page = None
+    for p in pages:
+        if p.order == page.order + 1:
+            next_page = p
+            break
+    ctx = {
+        'city': city,
+        'issue': issue,
+        'page': page,
+        'next_page': next_page,
+    }
+    return render(request, 'epaper_page.html', ctx)

@@ -1,9 +1,7 @@
 {% extends "admin/change_list.html" %}
 
+{# Custom upload action removed to avoid missing URL. Using default tools only. #}
 {% block object-tools-items %}
-  <li>
-    <a href="{% url 'admin:editions_issue_upload' %}" class="addlink">Upload</a>
-  </li>
   {{ block.super }}
 {% endblock %}
 

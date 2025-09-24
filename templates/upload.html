@@ -25,7 +25,7 @@
 </header>
 <div class="wrap">
     <div class="card">
-        <h3>Upload Issue PDF</h3>
+        <h3>Upload Issue (PDF or Images)</h3>
         <div class="content">
             <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
@@ -39,9 +39,12 @@
                 </select>
                 <label>Date</label>
                 <input type="date" name="date" required value="{{ today }}" />
-                <label>PDF File</label>
-                <input type="file" name="pdf" accept="application/pdf" required />
-                <button type="submit">Upload & Split</button>
+                <label>External Link (optional)</label>
+                <input type="url" name="external_url" placeholder="https://example.com/epaper" />
+                <label>Files</label>
+                <input type="file" name="files" accept="application/pdf,image/*" multiple required />
+                <div style="font-size:12px; color:#666; margin-top:4px;">Upload one PDF or select multiple images.</div>
+                <button type="submit">Upload</button>
             </form>
         </div>
     </div>
