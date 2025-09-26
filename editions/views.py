@@ -90,6 +90,18 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     city = get_object_or_404(City, slug=slug)
     issue = Issue.objects.filter(city=city).order_by('-date').first()
     pages = list(issue.pages.all()) if issue else []
+    # For city page: show only the first page and a link to next
+    first_page = None
+    next_page = None
+    prev_page = None
+    preview_pages = []
+    if issue:
+        pages_sorted = list(issue.pages.order_by('order'))
+        if pages_sorted:
+            first_page = pages_sorted[0]
+            next_page = pages_sorted[1] if len(pages_sorted) > 1 else None
+            prev_page = None  # on the city page we start from first; no previous
+            preview_pages = pages_sorted[1:4]  # show next 2-3 page thumbnails
     top_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:6])
     latest_document = Document.objects.filter(city=city).order_by('-uploaded_at').first()
     doc_pages = []
@@ -103,6 +115,10 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
         'city': city,
         'issue': issue,
         'pages': pages,
+        'first_page': first_page,
+        'next_page': next_page,
+        'prev_page': prev_page,
+        'preview_pages': preview_pages,
         'top_articles': top_articles,
         'latest_document': latest_document,
         'doc_pages': doc_pages,
@@ -123,14 +139,20 @@ def epaper_page(request: HttpRequest, city_slug: str, year: int, month: int, day
     page = get_object_or_404(Page, issue=issue, order=order)
     pages = list(issue.pages.order_by('order'))
     next_page = None
+    prev_page = None
     for p in pages:
         if p.order == page.order + 1:
             next_page = p
+            break
+    for p in pages:
+        if p.order == page.order - 1:
+            prev_page = p
             break
     ctx = {
         'city': city,
         'issue': issue,
         'page': page,
         'next_page': next_page,
+        'prev_page': prev_page,
     }
     return render(request, 'epaper_page.html', ctx)

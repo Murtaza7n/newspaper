@@ -52,10 +52,13 @@ class PageHotspot(models.Model):
     """Clickable region on a newspaper Page image that links to details."""
     page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name='hotspots')
     title = models.CharField(max_length=200, blank=True)
-    x_pct = models.FloatField(help_text="Left position as % of image width (0-100)")
-    y_pct = models.FloatField(help_text="Top position as % of image height (0-100)")
-    w_pct = models.FloatField(help_text="Width as % of image width (0-100)")
-    h_pct = models.FloatField(help_text="Height as % of image height (0-100)")
+    # Coordinates are optional; if omitted, hotspot won't be clickable until set via drag
+    x_pct = models.FloatField(help_text="Left position as % of image width (0-100)", blank=True, null=True)
+    y_pct = models.FloatField(help_text="Top position as % of image height (0-100)", blank=True, null=True)
+    w_pct = models.FloatField(help_text="Width as % of image width (0-100)", blank=True, null=True)
+    h_pct = models.FloatField(help_text="Height as % of image height (0-100)", blank=True, null=True)
+    # Optional: either upload an image or link to an article/URL
+    image = models.ImageField(upload_to='hotspots/', blank=True, null=True)
     article = models.ForeignKey('Article', on_delete=models.SET_NULL, blank=True, null=True)
     link_url = models.URLField(blank=True, help_text="If set, overrides article link")
 
@@ -66,11 +69,31 @@ class PageHotspot(models.Model):
         return self.title or f"Hotspot on {self.page}"
 
     def get_target_url(self) -> str:
+        # Prefer explicit link if provided
         if self.link_url:
             return self.link_url
         if self.article:
             return f"/article/{self.article.slug}/"
         return "#"
+
+    def clean(self):
+        # Clamp values to 0..100 if provided
+        def clamp(value):
+            if value is None:
+                return None
+            try:
+                v = float(value)
+            except (TypeError, ValueError):
+                return None
+            if v < 0:
+                v = 0
+            if v > 100:
+                v = 100
+            return v
+        self.x_pct = clamp(self.x_pct)
+        self.y_pct = clamp(self.y_pct)
+        self.w_pct = clamp(self.w_pct)
+        self.h_pct = clamp(self.h_pct)
 
 
 class Document(models.Model):

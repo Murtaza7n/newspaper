@@ -1,4 +1,5 @@
 from django.contrib import admin, messages
+from django.utils.html import format_html
 from django.urls import path
 from django.shortcuts import redirect, render
 from django.db import transaction
@@ -22,7 +23,10 @@ class PageInline(admin.TabularInline):
 class PageHotspotInline(admin.TabularInline):
     model = PageHotspot
     extra = 0
-    fields = ("title", "x_pct", "y_pct", "w_pct", "h_pct", "article", "link_url")
+    fields = ("title", "image", "x_pct", "y_pct", "w_pct", "h_pct", "link_url", "article")
+    help_texts = {
+        'image': 'Optional: upload a popup image. If X/Y/W/H are left empty, the whole box defaults to the uploaded image area.',
+    }
 
 
 @admin.register(Issue)
@@ -39,12 +43,20 @@ class PageAdmin(admin.ModelAdmin):
     list_filter = ("issue__city",)
     ordering = ("issue", "order")
     inlines = [PageHotspotInline]
+    readonly_fields = ("image_preview",)
+    fields = ("issue", "order", "image", "image_preview")
 
     class Media:
         css = {
             'all': ('admin/hotspots.css',)
         }
         js = ('admin/hotspots.js',)
+
+    def image_preview(self, obj):
+        if getattr(obj, 'image', None) and getattr(obj.image, 'url', None):
+            return format_html('<img src="{}" style="max-width:100%; height:auto; display:block;" />', obj.image.url)
+        return format_html('<div style="color:#666;">No image uploaded yet. Upload an image and save to see the preview here.</div>')
+    image_preview.short_description = "Preview"
 
 
 @admin.register(Article)

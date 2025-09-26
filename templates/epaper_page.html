@@ -12,7 +12,7 @@
         .sheet img { width: 100%; height: auto; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.15); border-radius:6px; }
         .hotspot { position: absolute; border: 2px solid transparent; transition: border-color 160ms ease, background-color 160ms ease; }
         .hotspot:hover { border-color: #d40000; background-color: rgba(212,0,0,0.08); }
-        .footer { display:flex; justify-content:center; padding: 14px; }
+        .footer { display:flex; justify-content:center; padding: 14px; gap:12px; flex-wrap:wrap; }
         .next { display:inline-block; background:#0b1934; color:#fff; padding:10px 14px; border-radius:6px; text-decoration:none; }
     </style>
 </head>
@@ -28,13 +28,16 @@
     <div class="sheet">
         <img src="{{ page.image.url }}" alt="Page {{ page.order }}" />
         {% for hs in page.hotspots.all %}
-            <a class="hotspot" href="{{ hs.get_target_url }}" target="_blank" rel="noopener noreferrer"
+            <a class="hotspot" href="{{ hs.get_target_url }}"
                style="left: {{ hs.x_pct }}%; top: {{ hs.y_pct }}%; width: {{ hs.w_pct }}%; height: {{ hs.h_pct }}%;"></a>
         {% endfor %}
     </div>
     
 </div>
 <div class="footer">
+    {% if prev_page %}
+        <a class="next" href="{% url 'epaper_page' city_slug=city.slug year=issue.date.year month=issue.date.month day=issue.date.day order=prev_page.order %}">← Previous</a>
+    {% endif %}
     {% if next_page %}
         <a class="next" href="{% url 'epaper_page' city_slug=city.slug year=issue.date.year month=issue.date.month day=issue.date.day order=next_page.order %}">Next Page →</a>
     {% else %}

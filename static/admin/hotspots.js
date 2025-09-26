@@ -2,12 +2,13 @@
   function ready(fn){ if(document.readyState!='loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
 
   ready(function(){
-    var imgInput = document.querySelector('input[id$="-image"]') || document.querySelector('#id_image');
-    if(!imgInput){ return; }
-
-    // Try to locate existing preview image on the admin form
-    var previewImg = document.querySelector('.file-upload a + br + img, .file-upload img, .field-image img');
-    if(!previewImg){ return; }
+    // Look for the explicit preview first, then fallback
+    var previewImg = document.querySelector('.field-image_preview img') || document.querySelector('.file-upload a + br + img, .file-upload img, .field-image img');
+    if(!previewImg){ 
+      console.log('No preview image found. Available images:', document.querySelectorAll('img'));
+      return; 
+    }
+    console.log('Found preview image:', previewImg);
 
     // Wrap image for drawing overlay
     var wrapper = document.createElement('div');
@@ -22,7 +23,7 @@
 
     var tip = document.createElement('div');
     tip.className = 'hs-tip';
-    tip.textContent = 'Tip: Click and drag on the image to create a hotspot. It will fill the newest inline row (x/y/w/h %).';
+    tip.textContent = 'Tip: Click and drag to create a hotspot. A row will be auto-added and filled; we will focus the Article/Link field for you.';
     wrapper.parentNode.insertBefore(tip, wrapper.nextSibling);
 
     var startX = 0, startY = 0, isDown = false;
@@ -35,7 +36,12 @@
     }
 
     wrapper.addEventListener('mousedown', function(evt){
-      if(evt.target !== previewImg) return;
+      console.log('Mouse down on:', evt.target);
+      if(evt.target !== previewImg) {
+        console.log('Not clicking on preview image, target:', evt.target);
+        return;
+      }
+      console.log('Starting drag...');
       isDown = true;
       var p = getRelativePct(evt);
       startX = p.xPct; startY = p.yPct;
@@ -44,6 +50,7 @@
       draw.style.width = '0%';
       draw.style.height = '0%';
       draw.style.display = 'block';
+      console.log('Draw box started at:', startX, startY);
       evt.preventDefault();
     });
 
@@ -64,19 +71,32 @@
       var r = draw.getBoundingClientRect();
       if(r.width < 6 || r.height < 6){ draw.style.display = 'none'; return; }
 
-      // Fill the last (or first empty) hotspot inline inputs
-      var rows = document.querySelectorAll('[id^="pagehotspot_set-"]');
+      // Locate an empty hotspot inline; if none, auto-add a new inline row
+      function findRows(){ return document.querySelectorAll('[id^="pagehotspot_set-"]'); }
+      var rows = findRows();
       var targetRow = null;
       for(var i = rows.length - 1; i >= 0; i--){
         var row = rows[i];
-        if(row.querySelector('input[id$="-x_pct"]').value === ''){ targetRow = row; break; }
+        var xInput = row.querySelector('input[id$="-x_pct"]');
+        if(xInput && xInput.value === ''){ targetRow = row; break; }
       }
-      if(!targetRow){ targetRow = rows[rows.length - 1]; }
+      if(!targetRow){
+        var addBtn = document.querySelector('.add-row a, tr.add-row a');
+        if(addBtn){ addBtn.click(); rows = findRows(); targetRow = rows[rows.length - 1]; }
+      }
       if(!targetRow){ draw.style.display = 'none'; return; }
 
       function setValue(suffix, val){
         var inp = targetRow.querySelector('input[id$="-' + suffix + '"]');
-        if(inp){ inp.value = Math.max(0, Math.min(100, Math.round(val * 100) / 100)); }
+        if(inp){ 
+          var roundedVal = Math.max(0, Math.min(100, Math.round(val * 100) / 100));
+          inp.value = roundedVal;
+          inp.style.backgroundColor = '#ffffcc'; // Highlight to show it was filled
+          setTimeout(function(){ inp.style.backgroundColor = ''; }, 1000);
+          inp.dispatchEvent(new Event('input', { bubbles: true })); 
+          inp.dispatchEvent(new Event('change', { bubbles: true })); 
+          console.log('Set ' + suffix + ' to:', roundedVal);
+        }
       }
 
       // Compute values relative to image size
@@ -91,6 +111,11 @@
       setValue('y_pct', yPct);
       setValue('w_pct', wPct);
       setValue('h_pct', hPct);
+
+      // Focus a reasonable field to continue (article or link_url)
+      var articleSelect = targetRow.querySelector('select[id$="-article"]');
+      var linkInput = targetRow.querySelector('input[id$="-link_url"]');
+      (articleSelect || linkInput || targetRow).focus();
 
       // Keep the visual box for feedback briefly
       setTimeout(function(){ draw.style.display = 'none'; }, 500);

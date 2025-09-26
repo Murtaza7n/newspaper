@@ -7,15 +7,23 @@
         body { font-family: Arial, sans-serif; margin: 0; }
         header { background:#0b1934; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
         .wrap { padding: 16px; display:flex; justify-content:center; }
-        .container { width:100%; max-width: 1100px; margin-right: 0; position: relative; }
+        /* Center the main container */
+        .container { width:100%; max-width: 1300px; margin: 0 auto; position: relative; }
         .card { background:#fff; border:1px solid #e5e5e5; border-radius:6px; overflow:hidden; }
         .card h3 { margin:0; padding:10px 12px; background:#f5f5f7; border-bottom:1px solid #e5e5e5; font-size:16px; }
         .card .content { padding:12px; }
-        .pages { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:16px; justify-items:center; }
-        .page-wrap { position: relative; }
-        .pages img { width:100%; max-width: 820px; border:1px solid #ddd; border-radius:4px; display:block; }
-        .hotspot { position:absolute; border:2px solid rgba(255,0,0,0.5); background: rgba(255,0,0,0.12); cursor:pointer; }
-        .doc-box { margin-top: 12px; padding: 12px; background:#f5f5f7; border:1px solid #e5e5e5; border-radius:6px; }
+        /* Newspaper page area: single centered column, large size */
+        .pages { display:flex; flex-direction: column; align-items: center; gap:16px; }
+        .page-wrap { position: relative; width: min(95vw, 1200px); }
+        .pages img { width: 100%; height: auto; border:1px solid #ddd; border-radius:4px; display:block; margin: 0 auto; }
+        /* Lightbox modal for hotspot images */
+        .lb-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; z-index:1000; }
+        .lb-overlay.open { display:flex; }
+        .lb-content { max-width:95vw; max-height:95vh; }
+        .lb-content img { max-width:100%; max-height:95vh; display:block; border-radius:6px; box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+        .hotspot { position:absolute; border:2px solid transparent; background: transparent; cursor:pointer; transition: border-color 160ms ease, background-color 160ms ease; }
+        .hotspot:hover { border-color:#d40000; background-color: rgba(212,0,0,0.08); }
+        .doc-box { margin-top: 12px; padding: 12px; background:#fff; border:none; border-radius:6px; }
         .pdf-frame { width: 100%; height: 80vh; border: 1px solid #dcdcdc; border-radius: 6px; background:#fff; }
         .pdfjs-viewer { width:100%; border:1px solid #dcdcdc; border-radius:6px; background:#fff; padding:12px; }
         .pdfjs-page { margin: 0 auto 12px auto; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-radius: 4px; overflow: hidden; }
@@ -65,20 +73,163 @@
             {% endif %}
             {% if issue %}
                 <div class="pages">
-                    {% for p in pages %}
-                        <div class="page-wrap">
-                            <img src="{{ p.image.url }}" alt="Page {{ p.order }}" />
-                            {% for hs in p.hotspots.all %}
-                                <a class="hotspot" href="{{ hs.get_target_url }}" title="{{ hs.title }}" style="left: {{ hs.x_pct }}%; top: {{ hs.y_pct }}%; width: {{ hs.w_pct }}%; height: {{ hs.h_pct }}%;"></a>
-                            {% endfor %}
+                    {% if first_page %}
+                        <div class="page-wrap" id="pageWrap">
+                            <img id="pageImage" src="{{ first_page.image.url }}" alt="Page {{ first_page.order }}" />
+                            <!-- Hotspots will be replaced dynamically for each page -->
+                            <div id="hotspotsLayer"></div>
                         </div>
-                    {% endfor %}
+                        <div style="display:flex; align-items:center; justify-content:center; gap:12px; padding:14px; flex-wrap:wrap;">
+                            <button id="prevBtn" type="button" class="next" style="display:inline-block; background:#0b1934; color:#fff; padding:10px 14px; border-radius:6px; border:none; cursor:pointer;">← Previous</button>
+                            <div id="thumbStrip" style="display:flex; gap:10px; align-items:center;"></div>
+                            <button id="nextBtn" type="button" class="next" style="display:inline-block; background:#0b1934; color:#fff; padding:10px 14px; border-radius:6px; border:none; cursor:pointer;">Next Page →</button>
+                        </div>
+                        <script>
+                        (function(){
+                            // Build pages data from server context
+                            var pagesData = [
+                                {% for p in issue.pages.all|dictsort:"order" %}
+                                {
+                                    order: {{ p.order }},
+                                    image: "{{ p.image.url }}",
+                                    hotspots: [
+                                        {% for hs in p.hotspots.all %}
+                                        { x: {{ hs.x_pct|default:"null" }}, y: {{ hs.y_pct|default:"null" }}, w: {{ hs.w_pct|default:"null" }}, h: {{ hs.h_pct|default:"null" }}, url: "{{ hs.get_target_url }}", image: "{% if hs.image %}{{ hs.image.url }}{% endif %}", title: "{{ hs.title|escapejs }}" },
+                                        {% endfor %}
+                                    ]
+                                }{% if not forloop.last %},{% endif %}
+                                {% endfor %}
+                            ];
+
+                            var currentIndex = 0; // start from first
+                            var imgEl = document.getElementById('pageImage');
+                            var layerEl = document.getElementById('hotspotsLayer');
+                            var wrapEl = document.getElementById('pageWrap');
+                            var prevBtn = document.getElementById('prevBtn');
+                            var nextBtn = document.getElementById('nextBtn');
+                            var thumbStrip = document.getElementById('thumbStrip');
+
+                            wrapEl.style.position = 'relative';
+                            layerEl.style.position = 'absolute';
+                            layerEl.style.left = '0';
+                            layerEl.style.top = '0';
+                            layerEl.style.right = '0';
+                            layerEl.style.bottom = '0';
+
+                            function renderHotspots(page){
+                                layerEl.innerHTML = '';
+                                page.hotspots.forEach(function(h){
+                                    var a = document.createElement('a');
+                                    a.className = 'hotspot';
+                                    // If the URL looks like an image, open in lightbox; else navigate in same tab
+                                    var imageSrc = h.image || h.url || '';
+                                    console.log('Hotspot data:', h, 'Image source:', imageSrc);
+                                    var isImage = imageSrc.match(/\.(jpg|jpeg|png|webp|gif|bmp|tif|tiff)(\?.*)?$/i);
+                                    if(isImage){
+                                        console.log('Opening image in lightbox:', imageSrc);
+                                        a.href = '#';
+                                        a.addEventListener('click', function(ev){ 
+                                            console.log('Hotspot clicked, opening lightbox');
+                                            ev.preventDefault(); 
+                                            openLightbox(imageSrc); 
+                                        });
+                                    } else {
+                                        console.log('Opening URL:', h.url);
+                                        a.href = h.url || '#';
+                                    }
+                                    if (h.title) a.title = h.title;
+                                    a.style.position = 'absolute';
+                                    // Skip rendering if any coordinate is missing (admin hasn't drawn it yet)
+                                    if (h.x === null || h.y === null || h.w === null || h.h === null || h.x === undefined || h.y === undefined || h.w === undefined || h.h === undefined || h.x === '' || h.y === '' || h.w === '' || h.h === '') { 
+                                        console.log('Skipping hotspot without coordinates:', h);
+                                        return; 
+                                    }
+                                    a.style.left = h.x + '%';
+                                    a.style.top = h.y + '%';
+                                    a.style.width = h.w + '%';
+                                    a.style.height = h.h + '%';
+                                    layerEl.appendChild(a);
+                                });
+                            }
+
+                            function updateButtons(){
+                                prevBtn.style.visibility = currentIndex > 0 ? 'visible' : 'hidden';
+                                nextBtn.style.visibility = currentIndex < pagesData.length - 1 ? 'visible' : 'hidden';
+                            }
+
+                            function updatePage(newIndex){
+                                if (newIndex < 0 || newIndex >= pagesData.length) return;
+                                currentIndex = newIndex;
+                                var page = pagesData[currentIndex];
+                                imgEl.src = page.image;
+                                imgEl.alt = 'Page ' + page.order;
+                                renderHotspots(page);
+                                highlightThumb();
+                                updateButtons();
+                            }
+
+                            function buildThumbs(){
+                                thumbStrip.innerHTML = '';
+                                // show next 2-3 thumbs from current index
+                                var start = Math.min(Math.max(currentIndex - 1, 0), Math.max(pagesData.length - 3, 0));
+                                var end = Math.min(start + 3, pagesData.length);
+                                for (var i=start; i<end; i++){
+                                    (function(iIdx){
+                                        var img = document.createElement('img');
+                                        img.src = pagesData[iIdx].image;
+                                        img.alt = 'Page ' + pagesData[iIdx].order;
+                                        img.style.height = '120px';
+                                        img.style.width = 'auto';
+                                        img.style.border = '1px solid #ddd';
+                                        img.style.borderRadius = '4px';
+                                        img.style.cursor = 'pointer';
+                                        img.addEventListener('click', function(){ updatePage(iIdx); });
+                                        thumbStrip.appendChild(img);
+                                    })(i);
+                                }
+                            }
+
+                            function highlightThumb(){
+                                Array.prototype.slice.call(thumbStrip.children).forEach(function(el){ el.style.outline = 'none'; });
+                                // highlight current if present in strip
+                                var imgs = thumbStrip.getElementsByTagName('img');
+                                for (var i=0;i<imgs.length;i++){
+                                    if (imgs[i].alt === ('Page ' + pagesData[currentIndex].order)){
+                                        imgs[i].style.outline = '3px solid #0b1934';
+                                    }
+                                }
+                            }
+
+                            prevBtn.addEventListener('click', function(){ updatePage(currentIndex - 1); buildThumbs(); });
+                            nextBtn.addEventListener('click', function(){ updatePage(currentIndex + 1); buildThumbs(); });
+
+                            // Lightbox helpers
+                            var lb = document.createElement('div');
+                            lb.className = 'lb-overlay';
+                            lb.innerHTML = '<div class="lb-content"><img alt="Preview" /></div>';
+                            document.body.appendChild(lb);
+                            var lbImg = lb.querySelector('img');
+                            lb.addEventListener('click', function(){ lb.classList.remove('open'); });
+
+                            function openLightbox(src){
+                                lbImg.src = src;
+                                lb.classList.add('open');
+                            }
+
+                            // initial render
+                            renderHotspots(pagesData[0]);
+                            updateButtons();
+                            buildThumbs();
+                            highlightThumb();
+                        })();
+                        </script>
+                    {% endif %}
                 </div>
             {% elif latest_document %}
                 {% if doc_pages %}
                     <div class="pages">
                         {% for p in doc_pages %}
-                            <a href="{{ p.image.url }}" target="_blank">
+                            <a href="{{ p.image.url }}">
                                 <img src="{{ p.image.url }}" alt="Doc Page {{ p.order }}" />
                             </a>
                         {% endfor %}
