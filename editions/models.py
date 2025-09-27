@@ -21,7 +21,7 @@ class Issue(models.Model):
     city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='issues')
     date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
-    external_url = models.URLField(blank=True, help_text="Optional link to full ePaper or external site")
+    external_url = models.URLField(blank=True, null=True, help_text="Optional link to full ePaper or external site")
 
     class Meta:
         unique_together = ('city', 'date')
