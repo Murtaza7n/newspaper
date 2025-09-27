@@ -4,58 +4,258 @@
     <meta charset="utf-8" />
     <title>{{ city.name }} - NewsPortal</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; }
+        body { font-family: Arial, sans-serif; margin: 0; overflow-x: hidden; }
         header { background:#0b1934; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
-        .wrap { padding: 16px; display:flex; justify-content:center; }
-        /* Center the main container */
-        .container { width:100%; max-width: 1300px; margin: 0 auto; position: relative; }
-        .card { background:#fff; border:1px solid #e5e5e5; border-radius:6px; overflow:hidden; }
-        .card h3 { margin:0; padding:10px 12px; background:#f5f5f7; border-bottom:1px solid #e5e5e5; font-size:16px; }
-        .card .content { padding:12px; }
-        /* Newspaper page area: realistic newspaper layout */
-        .pages { display:flex; flex-direction: column; align-items: center; gap:20px; }
-        .page-wrap { 
-            position: relative; 
-            width: min(95vw, 1400px); 
-            max-width: 1400px;
-            background: #f8f8f8;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-        .pages img { 
+        .wrap { padding: 8px; display:flex; justify-content:center; }
+        
+        /* 3-Column Layout - No horizontal scroll */
+        .main-container { 
+            display: grid; 
+            grid-template-columns: 200px 1fr 200px; 
+            gap: 8px; 
             width: 100%; 
-            height: auto; 
-            max-width: 100%;
-            border: 2px solid #333; 
-            border-radius: 4px; 
-            display:block; 
-            margin: 0 auto;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-            background: white;
+            max-width: 100vw; 
+            margin: 0; 
+            padding: 0 8px;
+            box-sizing: border-box;
         }
-        /* Lightbox modal for hotspot images */
-        .lb-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; z-index:1000; }
-        .lb-overlay.open { display:flex; }
-        .lb-content { max-width:95vw; max-height:95vh; }
-        .lb-content img { max-width:100%; max-height:95vh; display:block; border-radius:6px; box-shadow:0 10px 30px rgba(0,0,0,0.4); }
-        .hotspot { position:absolute; border:2px solid transparent; background: transparent; cursor:pointer; transition: border-color 160ms ease, background-color 160ms ease; }
-        .hotspot:hover { border-color:#d40000; background-color: rgba(212,0,0,0.08); }
-        .doc-box { margin-top: 12px; padding: 12px; background:#fff; border:none; border-radius:6px; }
-        .pdf-frame { width: 100%; height: 80vh; border: 1px solid #dcdcdc; border-radius: 6px; background:#fff; }
-        .pdfjs-viewer { width:100%; border:1px solid #dcdcdc; border-radius:6px; background:#fff; padding:12px; }
-        .pdfjs-page { margin: 0 auto 12px auto; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-radius: 4px; overflow: hidden; }
-        .file-frame { width: 100%; height: 60vh; border: 1px dashed #d0d0d0; border-radius: 6px; display:flex; align-items:center; justify-content:center; background:#fff; }
-        /* Top articles strip */
-        .section-bar { background:#8f0b0b; color:#fff; padding:8px 12px; border-radius:6px; margin-bottom:8px; }
-        .articles-row { display:flex; gap:12px; overflow-x:auto; padding-bottom:4px; }
-        .articles-row::-webkit-scrollbar { height: 8px; }
-        .articles-row::-webkit-scrollbar-thumb { background:#ccc; border-radius:4px; }
-        .article { min-width: 240px; max-width: 240px; padding:10px; border:1px solid #e5e5e5; border-radius:6px; background:#fff; display:flex; flex-direction:column; }
-        .article img { width:100%; height:140px; object-fit:cover; border-radius:4px; border:1px solid #eee; }
-        .article h4 { margin:8px 0 4px 0; font-size: 15px; }
-        .article p { margin:0; color:#444; font-size: 13px; line-height: 1.35; }
-        /* no right sidebar */
+        
+        /* Left Sidebar - Featured Content */
+        .left-sidebar { 
+            background: #fff; 
+            border: 1px solid #e5e5e5; 
+            border-radius: 6px; 
+            padding: 8px; 
+            height: fit-content;
+            min-width: 0;
+            overflow: hidden;
+        }
+        
+        /* Center Content - Newspaper & Articles */
+        .center-content { 
+            background: #fff; 
+            border: 1px solid #e5e5e5; 
+            border-radius: 6px; 
+            padding: 8px; 
+            min-width: 0;
+            overflow: hidden;
+        }
+        
+        /* Right Sidebar - Videos */
+        .right-sidebar { 
+            background: #fff; 
+            border: 1px solid #e5e5e5; 
+            border-radius: 6px; 
+            padding: 8px; 
+            height: fit-content;
+            min-width: 0;
+            overflow: hidden;
+        }
+        
+        /* Sidebar Boxes */
+        .sidebar-box { 
+            margin-bottom: 12px; 
+            border: 1px solid #e5e5e5; 
+            border-radius: 6px; 
+            overflow: hidden; 
+        }
+        .sidebar-box:last-child { margin-bottom: 0; }
+        
+        .sidebar-box h3 { 
+            margin: 0; 
+            padding: 8px 10px; 
+            background: #f5f5f7; 
+            border-bottom: 1px solid #e5e5e5; 
+            font-size: 14px; 
+            font-weight: 600;
+        }
+        
+        .sidebar-box .content { padding: 8px; }
+        
+        /* Featured Articles */
+        .featured-article { 
+            display: flex; 
+            gap: 8px; 
+            margin-bottom: 8px; 
+            padding: 6px; 
+            border: 1px solid #e5e5e5; 
+            border-radius: 4px; 
+            text-decoration: none; 
+            color: inherit; 
+            transition: background-color 0.2s;
+        }
+        .featured-article:hover { background: #f8f9fa; }
+        .featured-article:last-child { margin-bottom: 0; }
+        
+        .featured-article img { 
+            width: 50px; 
+            height: 50px; 
+            object-fit: cover; 
+            border-radius: 4px; 
+        }
+        .featured-article .text { flex: 1; }
+        .featured-article h4 { 
+            margin: 0 0 3px 0; 
+            font-size: 13px; 
+            line-height: 1.2; 
+        }
+        .featured-article p { 
+            margin: 0; 
+            font-size: 11px; 
+            color: #666; 
+            line-height: 1.2; 
+        }
+        
+        /* Featured Videos */
+        .featured-video { 
+            display: flex; 
+            gap: 8px; 
+            margin-bottom: 8px; 
+            padding: 6px; 
+            border: 1px solid #e5e5e5; 
+            border-radius: 4px; 
+            text-decoration: none; 
+            color: inherit; 
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .featured-video:hover { background: #f8f9fa; }
+        .featured-video:last-child { margin-bottom: 0; }
+        
+        .featured-video img { 
+            width: 50px; 
+            height: 50px; 
+            object-fit: cover; 
+            border-radius: 4px; 
+        }
+        .featured-video .text { flex: 1; }
+        .featured-video h4 { 
+            margin: 0 0 3px 0; 
+            font-size: 13px; 
+            line-height: 1.2; 
+        }
+        .featured-video p { 
+            margin: 0; 
+            font-size: 11px; 
+            color: #666; 
+            line-height: 1.2; 
+        }
+        
+        /* Video Items */
+        .video-item { 
+            display: flex; 
+            gap: 8px; 
+            margin-bottom: 8px; 
+            padding: 6px; 
+            border: 1px solid #e5e5e5; 
+            border-radius: 4px; 
+            text-decoration: none; 
+            color: inherit; 
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .video-item:hover { background: #f8f9fa; }
+        .video-item:last-child { margin-bottom: 0; }
+        
+        .video-item img { 
+            width: 50px; 
+            height: 50px; 
+            object-fit: cover; 
+            border-radius: 4px; 
+        }
+        .video-item .text { flex: 1; }
+        .video-item h4 { 
+            margin: 0 0 3px 0; 
+            font-size: 13px; 
+            line-height: 1.2; 
+        }
+        .video-item p { 
+            margin: 0; 
+            font-size: 11px; 
+            color: #666; 
+            line-height: 1.2; 
+        }
+        
+        /* Center Content Styles */
+        .newspaper-section { margin-bottom: 16px; }
+        
+        /* Newspaper page area */
+        .pages { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .page-wrap { position: relative; width: 100%; max-width: 100%; }
+        .pages img { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; display: block; margin: 0 auto; }
+        
+        /* Hotspots */
+        .hotspot { position: absolute; border: 2px solid transparent; background: transparent; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; }
+        .hotspot:hover { border-color: #d40000; background-color: rgba(212,0,0,0.08); }
+        
+        /* Lightbox */
+        .lb-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .lb-overlay.open { display: flex; }
+        .lb-content { max-width: 95vw; max-height: 95vh; }
+        .lb-content img { max-width: 100%; max-height: 95vh; display: block; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+        
+        /* Articles Section */
+        .articles-section { margin-bottom: 12px; }
+        .section-bar { background: #8f0b0b; color: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; font-size: 14px; }
+        .articles-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; padding-bottom: 4px; }
+        .article { padding: 8px; border: 1px solid #e5e5e5; border-radius: 4px; background: #fff; display: flex; flex-direction: column; }
+        .article img { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; border: 1px solid #eee; }
+        .article h4 { margin: 6px 0 3px 0; font-size: 14px; }
+        .article p { margin: 0; color: #444; font-size: 12px; line-height: 1.3; }
+        
+        /* Ad Space */
+        .ad-space { 
+            margin: 16px 0; 
+            padding: 30px; 
+            background: #f8f9fa; 
+            border: 2px dashed #ddd; 
+            border-radius: 8px; 
+            text-align: center; 
+            color: #666;
+        }
+        
+        /* Navigation */
+        .newspaper-nav { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 16px; 
+            padding: 16px; 
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+            margin: 16px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        /* Responsive - No horizontal scroll */
+        @media (max-width: 1024px) {
+            .main-container { 
+                grid-template-columns: 180px 1fr 180px; 
+                gap: 6px; 
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-container { 
+                grid-template-columns: 1fr; 
+                gap: 8px; 
+            }
+            .left-sidebar, .right-sidebar { 
+                display: grid; 
+                grid-template-columns: 1fr 1fr; 
+                gap: 8px; 
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .left-sidebar, .right-sidebar { 
+                grid-template-columns: 1fr; 
+            }
+            .articles-row {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -67,29 +267,89 @@
         <a href="/upload/" style="color:#fff;">Upload</a>
     </nav>
 </header>
+
 <div class="wrap">
-    <div class="container">
-    <div class="card">
-        <!-- Removed city title header bar per request -->
-        <div style="height:0; overflow:hidden;"></div>
-        <div class="content">
-            {% if top_articles %}
-                <div class="doc-box">
-                    <div class="section-bar">آرٹیکلز</div>
-                    <div class="articles-row">
-                        {% for a in top_articles %}
-                            <a href="{% url 'article_detail' slug=a.slug %}" class="article" style="text-decoration:none; color:inherit;">
-                                {% if a.image %}
-                                    <img src="{{ a.image.url }}" alt="{{ a.title }}" />
-                                {% endif %}
-                                <h4>{{ a.title }}</h4>
-                                {% if a.summary %}<p>{{ a.summary|truncatewords:20 }}</p>{% endif %}
-                            </a>
-                        {% endfor %}
-                    </div>
+    <div class="main-container">
+        <!-- Left Sidebar - Featured Content -->
+        <div class="left-sidebar">
+            <!-- Featured Articles -->
+            {% if featured_articles %}
+            <div class="sidebar-box">
+                <h3>📰 Featured Articles</h3>
+                <div class="content">
+                    {% for article in featured_articles %}
+                    <a href="{% url 'article_detail' slug=article.slug %}" class="featured-article">
+                        {% if article.image %}
+                            <img src="{{ article.image.url }}" alt="{{ article.title }}" />
+                        {% else %}
+                            <div style="width: 60px; height: 60px; background: #f0f0f0; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #999;">📄</div>
+                        {% endif %}
+                        <div class="text">
+                            <h4>{{ article.title|truncatewords:8 }}</h4>
+                            {% if article.summary %}
+                                <p>{{ article.summary|truncatewords:12 }}</p>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% endfor %}
                 </div>
+            </div>
             {% endif %}
+            
+            <!-- Featured Videos -->
+            {% if featured_videos %}
+            <div class="sidebar-box">
+                <h3>🎬 Featured Videos</h3>
+                <div class="content">
+                    {% for video in featured_videos %}
+                    <div class="featured-video" onclick="openVideo('{{ video.url }}')">
+                        {% if video.thumbnail %}
+                            <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" />
+                        {% else %}
+                            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white;">📺</div>
+                        {% endif %}
+                        <div class="text">
+                            <h4>{{ video.title|truncatewords:8 }}</h4>
+                            {% if video.summary %}
+                                <p>{{ video.summary|truncatewords:12 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Center Content - Newspaper & Articles -->
+        <div class="center-content">
+            <!-- Articles Section -->
+            {% if top_articles %}
+            <div class="articles-section">
+                <div class="section-bar">آرٹیکلز</div>
+                <div class="articles-row">
+                    {% for a in top_articles %}
+                        <a href="{% url 'article_detail' slug=a.slug %}" class="article" style="text-decoration:none; color:inherit;">
+                            {% if a.image %}
+                                <img src="{{ a.image.url }}" alt="{{ a.title }}" />
+                            {% endif %}
+                            <h4>{{ a.title }}</h4>
+                            {% if a.summary %}<p>{{ a.summary|truncatewords:20 }}</p>{% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Ad Space -->
+            <div class="ad-space">
+                <h3>Advertisement Space</h3>
+                <p>Your ad content goes here</p>
+            </div>
+            
+            <!-- Newspaper Section -->
             {% if issue %}
+            <div class="newspaper-section">
                 <div class="pages">
                     {% if first_page %}
                         <div class="page-wrap" id="pageWrap">
@@ -101,22 +361,11 @@
                                     <p>This page doesn't have an image uploaded yet.</p>
                                 </div>
                             {% endif %}
-                            <!-- Hotspots will be replaced dynamically for each page -->
                             <div id="hotspotsLayer"></div>
                         </div>
-                        <!-- Enhanced Newspaper Navigation -->
-                        <div class="newspaper-nav" style="
-                            display: flex; 
-                            align-items: center; 
-                            justify-content: center; 
-                            gap: 20px; 
-                            padding: 20px; 
-                            flex-wrap: wrap;
-                            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-                            border-radius: 12px;
-                            margin: 20px 0;
-                            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-                        ">
+                        
+                        <!-- Navigation -->
+                        <div class="newspaper-nav">
                             <button id="prevBtn" type="button" style="
                                 display: inline-block; 
                                 background: linear-gradient(135deg, #0b1934 0%, #1a2a4a 100%); 
@@ -155,9 +404,9 @@
                                 transition: all 0.3s ease;
                             " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(11, 25, 52, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(11, 25, 52, 0.3)'">Next Page →</button>
                         </div>
+                        
                         <script>
                         (function(){
-                            // Build pages data from server context
                             var pagesData = [
                                 {% for p in issue.pages.all|dictsort:"order" %}
                                 {
@@ -172,7 +421,7 @@
                                 {% endfor %}
                             ];
 
-                            var currentIndex = 0; // start from first
+                            var currentIndex = 0;
                             var imgEl = document.getElementById('pageImage');
                             var layerEl = document.getElementById('hotspotsLayer');
                             var wrapEl = document.getElementById('pageWrap');
@@ -192,27 +441,20 @@
                                 page.hotspots.forEach(function(h){
                                     var a = document.createElement('a');
                                     a.className = 'hotspot';
-                                    // If the URL looks like an image, open in lightbox; else navigate in same tab
                                     var imageSrc = h.image || h.url || '';
-                                    console.log('Hotspot data:', h, 'Image source:', imageSrc);
                                     var isImage = imageSrc.match(/\.(jpg|jpeg|png|webp|gif|bmp|tif|tiff)(\?.*)?$/i);
                                     if(isImage){
-                                        console.log('Opening image in lightbox:', imageSrc);
                                         a.href = '#';
                                         a.addEventListener('click', function(ev){ 
-                                            console.log('Hotspot clicked, opening lightbox');
                                             ev.preventDefault(); 
                                             openLightbox(imageSrc); 
                                         });
                                     } else {
-                                        console.log('Opening URL:', h.url);
                                         a.href = h.url || '#';
                                     }
                                     if (h.title) a.title = h.title;
                                     a.style.position = 'absolute';
-                                    // Skip rendering if any coordinate is missing (admin hasn't drawn it yet)
                                     if (h.x === null || h.y === null || h.w === null || h.h === null || h.x === undefined || h.y === undefined || h.w === undefined || h.h === undefined || h.x === '' || h.y === '' || h.w === '' || h.h === '') { 
-                                        console.log('Skipping hotspot without coordinates:', h);
                                         return; 
                                     }
                                     a.style.left = h.x + '%';
@@ -241,7 +483,6 @@
 
                             function buildThumbs(){
                                 thumbStrip.innerHTML = '';
-                                // show next 2-3 thumbs from current index
                                 var start = Math.min(Math.max(currentIndex - 1, 0), Math.max(pagesData.length - 3, 0));
                                 var end = Math.min(start + 3, pagesData.length);
                                 for (var i=start; i<end; i++){
@@ -263,7 +504,6 @@
                                             background: white;
                                         `;
                                         
-                                        // Add page number label
                                         var pageLabel = document.createElement('div');
                                         pageLabel.textContent = 'Page ' + pagesData[iIdx].order;
                                         pageLabel.style.cssText = `
@@ -303,7 +543,6 @@
 
                             function highlightThumb(){
                                 Array.prototype.slice.call(thumbStrip.children).forEach(function(el){ el.style.outline = 'none'; });
-                                // highlight current if present in strip
                                 var imgs = thumbStrip.getElementsByTagName('img');
                                 for (var i=0;i<imgs.length;i++){
                                     if (imgs[i].alt === ('Page ' + pagesData[currentIndex].order)){
@@ -315,7 +554,6 @@
                             prevBtn.addEventListener('click', function(){ updatePage(currentIndex - 1); buildThumbs(); });
                             nextBtn.addEventListener('click', function(){ updatePage(currentIndex + 1); buildThumbs(); });
 
-                            // Lightbox helpers
                             var lb = document.createElement('div');
                             lb.className = 'lb-overlay';
                             lb.innerHTML = '<div class="lb-content"><img alt="Preview" /></div>';
@@ -328,7 +566,6 @@
                                 lb.classList.add('open');
                             }
 
-                            // initial render
                             renderHotspots(pagesData[0]);
                             updateButtons();
                             buildThumbs();
@@ -337,61 +574,42 @@
                         </script>
                     {% endif %}
                 </div>
-            {% elif latest_document %}
-                {% if doc_pages %}
-                    <div class="pages">
-                        {% for p in doc_pages %}
-                            <a href="{{ p.image.url }}">
-                                <img src="{{ p.image.url }}" alt="Doc Page {{ p.order }}" />
-                            </a>
-                        {% endfor %}
-                    </div>
-                {% elif doc_is_pdf %}
-                    <div id="pdfjs-viewer" class="pdfjs-viewer"></div>
-                    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-                    <script>
-                    (function(){
-                        const url = "{{ latest_document.file.url }}";
-                        const container = document.getElementById('pdfjs-viewer');
-                        if (!window['pdfjsLib']) { return; }
-                        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
-                        pdfjsLib.getDocument(url).promise.then(function(pdf){
-                            const renderPage = function(pageNumber){
-                                pdf.getPage(pageNumber).then(function(page){
-                                    const viewport = page.getViewport({ scale: 1.2 });
-                                    const canvas = document.createElement('canvas');
-                                    canvas.className = 'pdfjs-page';
-                                    const context = canvas.getContext('2d');
-                                    canvas.height = viewport.height;
-                                    canvas.width = viewport.width;
-                                    container.appendChild(canvas);
-                                    page.render({ canvasContext: context, viewport: viewport }).promise.then(function(){
-                                        if (pageNumber < pdf.numPages) renderPage(pageNumber + 1);
-                                    });
-                                });
-                            };
-                            renderPage(1);
-                        });
-                    })();
-                    </script>
-                {% elif doc_is_image %}
-                    <div class="pages" style="grid-template-columns: 1fr;">
-                        <img src="{{ latest_document.file.url }}" alt="{{ latest_document.name }}" />
-                    </div>
-                {% else %}
-                    <div class="file-frame">
-                        <div>
-                            <div style="font-weight:bold; margin-bottom:6px;">{{ latest_document.name }}</div>
-                            <a href="{{ latest_document.file.url }}" target="_blank">Download / Open</a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Right Sidebar - Videos -->
+        <div class="right-sidebar">
+            {% if sidebar_videos %}
+            <div class="sidebar-box">
+                <h3>📺 Videos</h3>
+                <div class="content">
+                    {% for video in sidebar_videos %}
+                    <div class="video-item" onclick="openVideo('{{ video.url }}')">
+                        {% if video.thumbnail %}
+                            <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" />
+                        {% else %}
+                            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white;">📺</div>
+                        {% endif %}
+                        <div class="text">
+                            <h4>{{ video.title|truncatewords:8 }}</h4>
+                            {% if video.summary %}
+                                <p>{{ video.summary|truncatewords:12 }}</p>
+                            {% endif %}
                         </div>
                     </div>
-                {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
             {% endif %}
-    </div>
-    
+        </div>
     </div>
 </div>
+
+<script>
+function openVideo(url) {
+    window.open(url, '_blank');
+}
+</script>
 </body>
 </html>
-
-

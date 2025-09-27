@@ -4,14 +4,16 @@ from django.urls import path
 from django.shortcuts import redirect, render
 from django.db import transaction
 from django.core.files.base import ContentFile
-from .models import City, Article, Issue, Page, PageHotspot
+from .models import City, Article, Issue, Page, PageHotspot, Document, Video
 from .forms import IssueUploadForm
 
 
 @admin.register(City)
 class CityAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug")
+    list_display = ("name", "slug", "order")
+    list_editable = ("order",)
     prepopulated_fields = {"slug": ("name",)}
+    ordering = ("order", "name")
 
 
 class PageInline(admin.TabularInline):
@@ -65,5 +67,28 @@ class ArticleAdmin(admin.ModelAdmin):
     list_filter = ("city",)
     search_fields = ("title", "summary", "body")
     fields = ("is_global", "city", "title", "summary", "body", "image")
+
+
+@admin.register(Video)
+class VideoAdmin(admin.ModelAdmin):
+    list_display = ("title", "city", "is_global", "is_featured", "created_at", "url_preview")
+    list_filter = ("city", "is_global", "is_featured", "created_at")
+    search_fields = ("title", "summary", "url")
+    fields = ("is_global", "is_featured", "city", "title", "summary", "thumbnail", "url")
+    readonly_fields = ("url_preview",)
+    
+    def url_preview(self, obj):
+        if obj.url:
+            return format_html('<a href="{}" target="_blank" style="color: #0b1934;">🔗 Open Video</a>', obj.url)
+        return "No URL provided"
+    url_preview.short_description = "Video Link"
+
+
+@admin.register(Document)
+class DocumentAdmin(admin.ModelAdmin):
+    list_display = ("name", "city", "uploaded_at")
+    list_filter = ("city", "uploaded_at")
+    search_fields = ("name",)
+    fields = ("city", "name", "file")
 
 

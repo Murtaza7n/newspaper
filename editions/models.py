@@ -7,11 +7,15 @@ class City(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(max_length=120, unique=True, blank=True)
     image = models.ImageField(upload_to='cities/', blank=True, null=True)
+    order = models.PositiveIntegerField(default=0, help_text="Order for display on homepage (0 = first)")
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
         super().save(*args, **kwargs)
+
+    class Meta:
+        ordering = ['order', 'name']
 
     def __str__(self) -> str:
         return self.name
@@ -156,6 +160,7 @@ class Video(models.Model):
     thumbnail = models.ImageField(upload_to='videos/', blank=True, null=True)
     url = models.URLField(help_text="YouTube video or channel URL")
     is_global = models.BooleanField(default=False, help_text="Show on all city pages")
+    is_featured = models.BooleanField(default=False, help_text="Show in featured section")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -163,3 +168,4 @@ class Video(models.Model):
 
     def __str__(self) -> str:
         return self.title
+

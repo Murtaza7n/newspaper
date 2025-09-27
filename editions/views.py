@@ -11,7 +11,7 @@ from django.shortcuts import redirect
 
 
 def homepage(request: HttpRequest) -> HttpResponse:
-    cities = list(City.objects.order_by('name'))
+    cities = list(City.objects.order_by('order', 'name'))
     city_cards = []
     for c in cities:
         preview_url = None
@@ -114,6 +114,9 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
                 prev_page = None  # on the city page we start from first; no previous
                 preview_pages = valid_pages[1:4]  # show next 2-3 page thumbnails
     top_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:6])
+    featured_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:3])
+    featured_videos = list(Video.objects.filter(Q(is_global=True) | Q(city=city), is_featured=True).order_by('-created_at')[:3])
+    sidebar_videos = list(Video.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:4])
     latest_document = Document.objects.filter(city=city).order_by('-uploaded_at').first()
     doc_pages = []
     doc_is_pdf = False
@@ -135,11 +138,13 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
         'prev_page': prev_page,
         'preview_pages': preview_pages,
         'top_articles': top_articles,
+        'featured_articles': featured_articles,
+        'featured_videos': featured_videos,
+        'sidebar_videos': sidebar_videos,
         'latest_document': latest_document,
         'doc_pages': doc_pages,
         'doc_is_pdf': doc_is_pdf,
         'doc_is_image': doc_is_image,
-        'videos_channel_url': '',
     })
 
 
