@@ -12,10 +12,28 @@
         .card { background:#fff; border:1px solid #e5e5e5; border-radius:6px; overflow:hidden; }
         .card h3 { margin:0; padding:10px 12px; background:#f5f5f7; border-bottom:1px solid #e5e5e5; font-size:16px; }
         .card .content { padding:12px; }
-        /* Newspaper page area: single centered column, large size */
-        .pages { display:flex; flex-direction: column; align-items: center; gap:16px; }
-        .page-wrap { position: relative; width: min(95vw, 1200px); }
-        .pages img { width: 100%; height: auto; border:1px solid #ddd; border-radius:4px; display:block; margin: 0 auto; }
+        /* Newspaper page area: realistic newspaper layout */
+        .pages { display:flex; flex-direction: column; align-items: center; gap:20px; }
+        .page-wrap { 
+            position: relative; 
+            width: min(95vw, 1400px); 
+            max-width: 1400px;
+            background: #f8f8f8;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .pages img { 
+            width: 100%; 
+            height: auto; 
+            max-width: 100%;
+            border: 2px solid #333; 
+            border-radius: 4px; 
+            display:block; 
+            margin: 0 auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            background: white;
+        }
         /* Lightbox modal for hotspot images */
         .lb-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; z-index:1000; }
         .lb-overlay.open { display:flex; }
@@ -75,14 +93,60 @@
                 <div class="pages">
                     {% if first_page %}
                         <div class="page-wrap" id="pageWrap">
-                            <img id="pageImage" src="{{ first_page.image.url }}" alt="Page {{ first_page.order }}" />
+                            <img id="pageImage" src="{{ first_page.image.url }}?v={{ first_page.id }}" alt="Page {{ first_page.order }}" />
                             <!-- Hotspots will be replaced dynamically for each page -->
                             <div id="hotspotsLayer"></div>
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:center; gap:12px; padding:14px; flex-wrap:wrap;">
-                            <button id="prevBtn" type="button" class="next" style="display:inline-block; background:#0b1934; color:#fff; padding:10px 14px; border-radius:6px; border:none; cursor:pointer;">← Previous</button>
-                            <div id="thumbStrip" style="display:flex; gap:10px; align-items:center;"></div>
-                            <button id="nextBtn" type="button" class="next" style="display:inline-block; background:#0b1934; color:#fff; padding:10px 14px; border-radius:6px; border:none; cursor:pointer;">Next Page →</button>
+                        <!-- Enhanced Newspaper Navigation -->
+                        <div class="newspaper-nav" style="
+                            display: flex; 
+                            align-items: center; 
+                            justify-content: center; 
+                            gap: 20px; 
+                            padding: 20px; 
+                            flex-wrap: wrap;
+                            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                            border-radius: 12px;
+                            margin: 20px 0;
+                            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+                        ">
+                            <button id="prevBtn" type="button" style="
+                                display: inline-block; 
+                                background: linear-gradient(135deg, #0b1934 0%, #1a2a4a 100%); 
+                                color: #fff; 
+                                padding: 12px 20px; 
+                                border-radius: 8px; 
+                                border: none; 
+                                cursor: pointer;
+                                font-weight: 600;
+                                font-size: 14px;
+                                box-shadow: 0 4px 12px rgba(11, 25, 52, 0.3);
+                                transition: all 0.3s ease;
+                            " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(11, 25, 52, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(11, 25, 52, 0.3)'">← Previous Page</button>
+                            
+                            <div id="thumbStrip" style="
+                                display: flex; 
+                                gap: 12px; 
+                                align-items: center;
+                                background: white;
+                                padding: 8px 16px;
+                                border-radius: 8px;
+                                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                            "></div>
+                            
+                            <button id="nextBtn" type="button" style="
+                                display: inline-block; 
+                                background: linear-gradient(135deg, #0b1934 0%, #1a2a4a 100%); 
+                                color: #fff; 
+                                padding: 12px 20px; 
+                                border-radius: 8px; 
+                                border: none; 
+                                cursor: pointer;
+                                font-weight: 600;
+                                font-size: 14px;
+                                box-shadow: 0 4px 12px rgba(11, 25, 52, 0.3);
+                                transition: all 0.3s ease;
+                            " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(11, 25, 52, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(11, 25, 52, 0.3)'">Next Page →</button>
                         </div>
                         <script>
                         (function(){
@@ -91,7 +155,7 @@
                                 {% for p in issue.pages.all|dictsort:"order" %}
                                 {
                                     order: {{ p.order }},
-                                    image: "{{ p.image.url }}",
+                                    image: "{{ p.image.url }}?v={{ p.id }}",
                                     hotspots: [
                                         {% for hs in p.hotspots.all %}
                                         { x: {{ hs.x_pct|default:"null" }}, y: {{ hs.y_pct|default:"null" }}, w: {{ hs.w_pct|default:"null" }}, h: {{ hs.h_pct|default:"null" }}, url: "{{ hs.get_target_url }}", image: "{% if hs.image %}{{ hs.image.url }}{% endif %}", title: "{{ hs.title|escapejs }}" },
@@ -175,16 +239,57 @@
                                 var end = Math.min(start + 3, pagesData.length);
                                 for (var i=start; i<end; i++){
                                     (function(iIdx){
+                                        var thumbContainer = document.createElement('div');
+                                        thumbContainer.style.cssText = 'position: relative; margin: 0 4px;';
+                                        
                                         var img = document.createElement('img');
                                         img.src = pagesData[iIdx].image;
                                         img.alt = 'Page ' + pagesData[iIdx].order;
-                                        img.style.height = '120px';
-                                        img.style.width = 'auto';
-                                        img.style.border = '1px solid #ddd';
-                                        img.style.borderRadius = '4px';
-                                        img.style.cursor = 'pointer';
+                                        img.style.cssText = `
+                                            height: 100px;
+                                            width: auto;
+                                            border: 2px solid #ddd;
+                                            border-radius: 6px;
+                                            cursor: pointer;
+                                            transition: all 0.3s ease;
+                                            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                                            background: white;
+                                        `;
+                                        
+                                        // Add page number label
+                                        var pageLabel = document.createElement('div');
+                                        pageLabel.textContent = 'Page ' + pagesData[iIdx].order;
+                                        pageLabel.style.cssText = `
+                                            position: absolute;
+                                            bottom: -20px;
+                                            left: 50%;
+                                            transform: translateX(-50%);
+                                            font-size: 11px;
+                                            font-weight: 600;
+                                            color: #666;
+                                            background: white;
+                                            padding: 2px 6px;
+                                            border-radius: 3px;
+                                            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                                        `;
+                                        
+                                        img.addEventListener('mouseenter', function(){
+                                            this.style.transform = 'scale(1.05)';
+                                            this.style.borderColor = '#0b1934';
+                                            this.style.boxShadow = '0 4px 16px rgba(11, 25, 52, 0.2)';
+                                        });
+                                        
+                                        img.addEventListener('mouseleave', function(){
+                                            this.style.transform = 'scale(1)';
+                                            this.style.borderColor = '#ddd';
+                                            this.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+                                        });
+                                        
                                         img.addEventListener('click', function(){ updatePage(iIdx); });
-                                        thumbStrip.appendChild(img);
+                                        
+                                        thumbContainer.appendChild(img);
+                                        thumbContainer.appendChild(pageLabel);
+                                        thumbStrip.appendChild(thumbContainer);
                                     })(i);
                                 }
                             }

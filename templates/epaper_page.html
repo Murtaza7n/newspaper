@@ -4,16 +4,58 @@
     <meta charset="utf-8" />
     <title>{{ city.name }} - {{ issue.date }} - Page {{ page.order }}</title>
     <style>
-        body { margin:0; font-family: Arial, sans-serif; background:#f5f5f7; }
-        header { background:#0b1934; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
+        body { margin:0; font-family: Arial, sans-serif; background: linear-gradient(135deg, #f5f5f7 0%, #e8e8e8 100%); }
+        header { background: linear-gradient(135deg, #0b1934 0%, #1a2a4a 100%); color:#fff; padding:15px 20px; display:flex; align-items:center; justify-content:space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         a { color:inherit; }
-        .wrap { padding: 12px; display:flex; justify-content:center; }
-        .sheet { position: relative; width: min(95vw, 1200px); }
-        .sheet img { width: 100%; height: auto; display:block; box-shadow:0 8px 24px rgba(0,0,0,0.15); border-radius:6px; }
+        .wrap { padding: 20px; display:flex; justify-content:center; }
+        .sheet { 
+            position: relative; 
+            width: min(95vw, 1400px); 
+            max-width: 1400px;
+            background: #f8f8f8;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .sheet img { 
+            width: 100%; 
+            height: auto; 
+            max-width: 100%;
+            display:block; 
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2); 
+            border-radius: 8px;
+            border: 3px solid #333;
+            background: white;
+        }
         .hotspot { position: absolute; border: 2px solid transparent; transition: border-color 160ms ease, background-color 160ms ease; }
         .hotspot:hover { border-color: #d40000; background-color: rgba(212,0,0,0.08); }
-        .footer { display:flex; justify-content:center; padding: 14px; gap:12px; flex-wrap:wrap; }
-        .next { display:inline-block; background:#0b1934; color:#fff; padding:10px 14px; border-radius:6px; text-decoration:none; }
+        .footer { 
+            display:flex; 
+            justify-content:center; 
+            padding: 25px; 
+            gap:20px; 
+            flex-wrap:wrap;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .next { 
+            display:inline-block; 
+            background: linear-gradient(135deg, #0b1934 0%, #1a2a4a 100%); 
+            color:#fff; 
+            padding:12px 20px; 
+            border-radius:8px; 
+            text-decoration:none;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(11, 25, 52, 0.3);
+            transition: all 0.3s ease;
+        }
+        .next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(11, 25, 52, 0.4);
+        }
     </style>
 </head>
 <body>
@@ -36,12 +78,33 @@
 </div>
 <div class="footer">
     {% if prev_page %}
-        <a class="next" href="{% url 'epaper_page' city_slug=city.slug year=issue.date.year month=issue.date.month day=issue.date.day order=prev_page.order %}">← Previous</a>
+        <a class="next" href="{% url 'epaper_page' city_slug=city.slug year=issue.date.year month=issue.date.month day=issue.date.day order=prev_page.order %}">← Previous Page</a>
     {% endif %}
+    
+    <div style="
+        display: flex; 
+        align-items: center; 
+        background: white; 
+        padding: 8px 16px; 
+        border-radius: 8px; 
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        font-weight: 600;
+        color: #333;
+    ">
+        <span>Page {{ page.order }} of {{ issue.pages.count }}</span>
+    </div>
+    
     {% if next_page %}
         <a class="next" href="{% url 'epaper_page' city_slug=city.slug year=issue.date.year month=issue.date.month day=issue.date.day order=next_page.order %}">Next Page →</a>
     {% else %}
-        <span style="color:#666;">End of Edition</span>
+        <span style="
+            color: #666; 
+            background: #f8f9fa; 
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            font-weight: 600;
+            border: 2px solid #e9ecef;
+        ">End of Edition</span>
     {% endif %}
     </div>
 </body>
