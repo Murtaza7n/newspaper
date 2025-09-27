@@ -68,7 +68,15 @@
 </header>
 <div class="wrap">
     <div class="sheet">
-        <img src="{{ page.image.url }}" alt="Page {{ page.order }}" />
+        {% if page.image %}
+            <img src="{{ page.image.url }}" alt="Page {{ page.order }}" />
+        {% else %}
+            <div style="padding: 40px; text-align: center; color: #666; background: #f8f9fa; border: 2px dashed #ddd; border-radius: 8px;">
+                <h3>No Image Available</h3>
+                <p>This page doesn't have an image uploaded yet.</p>
+                <a href="{% url 'city_detail' slug=city.slug %}" style="color: #0b1934; text-decoration: underline;">← Back to {{ city.name }}</a>
+            </div>
+        {% endif %}
         {% for hs in page.hotspots.all %}
             <a class="hotspot" href="{{ hs.get_target_url }}"
                style="left: {{ hs.x_pct }}%; top: {{ hs.y_pct }}%; width: {{ hs.w_pct }}%; height: {{ hs.h_pct }}%;"></a>

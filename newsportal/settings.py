@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-vm57&bh$3--v_qcb8$zun=t@2phtl21s=2ib^z-y-+99h9nzc=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['sanjhnew.sbstechnologies.pk', 'localhost', '127.0.0.1']
 
 
 # Application definition
@@ -117,6 +117,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Production static files
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Optional: YouTube channel or playlist URL for the city page sidebar
 VIDEOS_CHANNEL_URL = ''

@@ -93,7 +93,14 @@
                 <div class="pages">
                     {% if first_page %}
                         <div class="page-wrap" id="pageWrap">
-                            <img id="pageImage" src="{{ first_page.image.url }}?v={{ first_page.id }}" alt="Page {{ first_page.order }}" />
+                            {% if first_page.image %}
+                                <img id="pageImage" src="{{ first_page.image.url }}?v={{ first_page.id }}" alt="Page {{ first_page.order }}" />
+                            {% else %}
+                                <div style="padding: 40px; text-align: center; color: #666; background: #f8f9fa; border: 2px dashed #ddd; border-radius: 8px;">
+                                    <h3>No Image Available</h3>
+                                    <p>This page doesn't have an image uploaded yet.</p>
+                                </div>
+                            {% endif %}
                             <!-- Hotspots will be replaced dynamically for each page -->
                             <div id="hotspotsLayer"></div>
                         </div>

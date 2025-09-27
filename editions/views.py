@@ -98,19 +98,34 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     if issue:
         pages_sorted = list(issue.pages.order_by('order'))
         if pages_sorted:
-            first_page = pages_sorted[0]
-            next_page = pages_sorted[1] if len(pages_sorted) > 1 else None
-            prev_page = None  # on the city page we start from first; no previous
-            preview_pages = pages_sorted[1:4]  # show next 2-3 page thumbnails
+            # Filter out pages without valid images
+            valid_pages = []
+            for page in pages_sorted:
+                try:
+                    if page.image and page.image.url:
+                        valid_pages.append(page)
+                except (ValueError, AttributeError):
+                    # Skip pages with missing or corrupted images
+                    continue
+            
+            if valid_pages:
+                first_page = valid_pages[0]
+                next_page = valid_pages[1] if len(valid_pages) > 1 else None
+                prev_page = None  # on the city page we start from first; no previous
+                preview_pages = valid_pages[1:4]  # show next 2-3 page thumbnails
     top_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:6])
     latest_document = Document.objects.filter(city=city).order_by('-uploaded_at').first()
     doc_pages = []
     doc_is_pdf = False
     doc_is_image = False
-    if latest_document:
-        url_lower = latest_document.file.url.lower()
-        doc_is_pdf = url_lower.endswith('.pdf')
-        doc_is_image = any(url_lower.endswith(ext) for ext in ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff'])
+    if latest_document and latest_document.file:
+        try:
+            url_lower = latest_document.file.url.lower()
+            doc_is_pdf = url_lower.endswith('.pdf')
+            doc_is_image = any(url_lower.endswith(ext) for ext in ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff'])
+        except (ValueError, AttributeError):
+            # File doesn't exist or is corrupted
+            latest_document = None
     return render(request, 'city_detail.html', {
         'city': city,
         'issue': issue,
@@ -137,17 +152,34 @@ def epaper_page(request: HttpRequest, city_slug: str, year: int, month: int, day
     city = get_object_or_404(City, slug=city_slug)
     issue = get_object_or_404(Issue, city=city, date=date(year, month, day))
     page = get_object_or_404(Page, issue=issue, order=order)
+    
+    # Check if the page has a valid image
+    try:
+        if not page.image or not page.image.url:
+            raise ValueError("Page has no valid image")
+    except (ValueError, AttributeError):
+        # Redirect to city page if image is missing
+        return redirect('city_detail', slug=city.slug)
+    
     pages = list(issue.pages.order_by('order'))
     next_page = None
     prev_page = None
     for p in pages:
         if p.order == page.order + 1:
-            next_page = p
-            break
+            try:
+                if p.image and p.image.url:
+                    next_page = p
+                    break
+            except (ValueError, AttributeError):
+                continue
     for p in pages:
         if p.order == page.order - 1:
-            prev_page = p
-            break
+            try:
+                if p.image and p.image.url:
+                    prev_page = p
+                    break
+            except (ValueError, AttributeError):
+                continue
     ctx = {
         'city': city,
         'issue': issue,
