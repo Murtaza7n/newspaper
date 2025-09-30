@@ -26,6 +26,12 @@
     tip.textContent = 'Tip: Click and drag to create a hotspot. A row will be auto-added and filled; we will focus the Article/Link field for you.';
     wrapper.parentNode.insertBefore(tip, wrapper.nextSibling);
 
+    // Prevent native drag of the image interfering with selection
+    previewImg.setAttribute('draggable', 'false');
+    previewImg.style.userSelect = 'none';
+    previewImg.style.webkitUserDrag = 'none';
+    previewImg.style.webkitUserSelect = 'none';
+
     var startX = 0, startY = 0, isDown = false;
 
     function getRelativePct(evt){
@@ -35,44 +41,72 @@
       return { xPct: x*100, yPct: y*100 };
     }
 
-    wrapper.addEventListener('mousedown', function(evt){
-      console.log('Mouse down on:', evt.target);
-      if(evt.target !== previewImg) {
-        console.log('Not clicking on preview image, target:', evt.target);
+    function isClickOnImageArea(target){
+      return target === previewImg || target === wrapper || target === draw;
+    }
+
+    function getClientPoint(evt){
+      if(evt.touches && evt.touches.length){
+        return { clientX: evt.touches[0].clientX, clientY: evt.touches[0].clientY };
+      }
+      return { clientX: evt.clientX, clientY: evt.clientY };
+    }
+
+    function onDown(evt){
+      var tgt = evt.target;
+      if(!isClickOnImageArea(tgt)){
         return;
       }
-      console.log('Starting drag...');
       isDown = true;
-      var p = getRelativePct(evt);
+      var point = getClientPoint(evt);
+      var fakeEvt = { clientX: point.clientX, clientY: point.clientY };
+      var p = getRelativePct(fakeEvt);
       startX = p.xPct; startY = p.yPct;
       draw.style.left = startX + '%';
       draw.style.top = startY + '%';
       draw.style.width = '0%';
       draw.style.height = '0%';
       draw.style.display = 'block';
-      console.log('Draw box started at:', startX, startY);
       evt.preventDefault();
-    });
+    }
 
-    window.addEventListener('mousemove', function(evt){
+    wrapper.addEventListener('mousedown', onDown);
+    draw.addEventListener('mousedown', onDown);
+    previewImg.addEventListener('mousedown', onDown);
+    wrapper.addEventListener('touchstart', onDown, { passive: false });
+    draw.addEventListener('touchstart', onDown, { passive: false });
+    previewImg.addEventListener('touchstart', onDown, { passive: false });
+    
+
+    function onMove(evt){
       if(!isDown) return;
-      var p = getRelativePct(evt);
+      if(evt.cancelable) evt.preventDefault();
+      var point = getClientPoint(evt);
+      var fakeEvt = { clientX: point.clientX, clientY: point.clientY };
+      var p = getRelativePct(fakeEvt);
       var w = p.xPct - startX;
       var h = p.yPct - startY;
       if(w < 0){ draw.style.left = (startX + w) + '%'; w = -w; }
       if(h < 0){ draw.style.top = (startY + h) + '%'; h = -h; }
       draw.style.width = w + '%';
       draw.style.height = h + '%';
-    });
+    }
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
 
-    window.addEventListener('mouseup', function(evt){
+    function onUp(){
       if(!isDown) return;
       isDown = false;
       var r = draw.getBoundingClientRect();
       if(r.width < 6 || r.height < 6){ draw.style.display = 'none'; return; }
 
-      // Locate an empty hotspot inline; if none, auto-add a new inline row
-      function findRows(){ return document.querySelectorAll('[id^="pagehotspot_set-"]'); }
+      // Locate a visible, non-template hotspot inline; if none, auto-add a new inline row
+      function getInlineGroup(){ return document.getElementById('pagehotspot_set-group') || document; }
+      function findRows(){ 
+        var scope = getInlineGroup();
+        return Array.prototype.slice.call(scope.querySelectorAll('tr.form-row'))
+          .filter(function(tr){ return !tr.classList.contains('empty-form'); });
+      }
       var rows = findRows();
       var targetRow = null;
       for(var i = rows.length - 1; i >= 0; i--){
@@ -81,8 +115,13 @@
         if(xInput && xInput.value === ''){ targetRow = row; break; }
       }
       if(!targetRow){
-        var addBtn = document.querySelector('.add-row a, tr.add-row a');
-        if(addBtn){ addBtn.click(); rows = findRows(); targetRow = rows[rows.length - 1]; }
+        var addBtn = (getInlineGroup().querySelector('.add-row a')) || document.querySelector('.add-row a, tr.add-row a');
+        if(addBtn){ 
+          addBtn.click(); 
+          // After clicking add, the last non-template row will be our target
+          rows = findRows(); 
+          targetRow = rows[rows.length - 1]; 
+        }
       }
       if(!targetRow){ draw.style.display = 'none'; return; }
 
@@ -119,7 +158,9 @@
 
       // Keep the visual box for feedback briefly
       setTimeout(function(){ draw.style.display = 'none'; }, 500);
-    });
+    }
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
   });
 })();
 
