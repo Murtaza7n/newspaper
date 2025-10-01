@@ -193,3 +193,39 @@ def epaper_page(request: HttpRequest, city_slug: str, year: int, month: int, day
         'prev_page': prev_page,
     }
     return render(request, 'epaper_page.html', ctx)
+
+
+def videos(request: HttpRequest) -> HttpResponse:
+    """Public listing of videos with optional city filter. Shows global and city-specific videos."""
+    cities = City.objects.order_by('order', 'name')
+    city_slug = request.GET.get('city')
+    selected_city = City.objects.filter(slug=city_slug).first() if city_slug else None
+
+    if selected_city:
+        videos_qs = Video.objects.filter(Q(is_global=True) | Q(city=selected_city)).order_by('-created_at')
+    else:
+        videos_qs = Video.objects.all().order_by('-created_at')
+
+    return render(request, 'videos.html', {
+        'cities': cities,
+        'selected_city': selected_city,
+        'videos': list(videos_qs),
+    })
+
+
+def articles(request: HttpRequest) -> HttpResponse:
+    """Public listing of articles with optional city filter. Shows global and city-specific articles."""
+    cities = City.objects.order_by('order', 'name')
+    city_slug = request.GET.get('city')
+    selected_city = City.objects.filter(slug=city_slug).first() if city_slug else None
+
+    if selected_city:
+        articles_qs = Article.objects.filter(Q(is_global=True) | Q(city=selected_city)).order_by('-created_at')
+    else:
+        articles_qs = Article.objects.all().order_by('-created_at')
+
+    return render(request, 'articles.html', {
+        'cities': cities,
+        'selected_city': selected_city,
+        'articles': list(articles_qs),
+    })

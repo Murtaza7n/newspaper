@@ -23,9 +23,12 @@ from editions import views as ed_views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', ed_views.homepage, name='homepage'),
+    # Archive and Upload kept for admin use; not linked on public UI
     path('archive/', ed_views.archive, name='archive'),
     path('upload/', ed_views.upload_issue, name='upload_issue'),
     path('city/<slug:slug>/', ed_views.city_detail, name='city_detail'),
     path('article/<slug:slug>/', ed_views.article_detail, name='article_detail'),
     path('epaper/<slug:city_slug>/<int:year>/<int:month>/<int:day>/<int:order>/', ed_views.epaper_page, name='epaper_page'),
+    path('videos/', ed_views.videos, name='videos'),
+    path('articles/', ed_views.articles, name='articles'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
