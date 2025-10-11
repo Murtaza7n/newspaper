@@ -5,6 +5,8 @@ from django.shortcuts import redirect, render
 from django.db import transaction
 from django.core.files.base import ContentFile
 from .models import City, Article, Issue, Page, PageHotspot, Document, Video
+from django import forms
+from django.core.exceptions import ValidationError
 from .forms import IssueUploadForm
 
 
@@ -31,10 +33,37 @@ class PageHotspotInline(admin.TabularInline):
     }
 
 
+class IssueAdminForm(forms.ModelForm):
+    class Meta:
+        model = Issue
+        fields = ["is_global", "city", "date", "external_url"]
+
+    def clean(self):
+        cleaned = super().clean()
+        is_global = cleaned.get("is_global")
+        if is_global:
+            # City is not required when global; force None
+            cleaned["city"] = None
+            # Enforce single global issue per date at app level (MySQL lacks partial unique constraints)
+            issue_date = cleaned.get("date")
+            if issue_date:
+                qs = Issue.objects.filter(is_global=True, date=issue_date)
+                if self.instance and self.instance.pk:
+                    qs = qs.exclude(pk=self.instance.pk)
+                if qs.exists():
+                    raise ValidationError("There is already a global issue for this date. Edit that issue instead.")
+        else:
+            # Non-global requires a city
+            if not cleaned.get("city"):
+                raise ValidationError("Please select a city or mark the issue as global.")
+        return cleaned
+
+
 @admin.register(Issue)
 class IssueAdmin(admin.ModelAdmin):
-    list_display = ("city", "date", "created_at", "external_url")
-    list_filter = ("city", "date")
+    form = IssueAdminForm
+    list_display = ("is_global", "city", "date", "created_at", "external_url")
+    list_filter = ("is_global", "city", "date")
     date_hierarchy = "date"
     inlines = [PageInline]
 

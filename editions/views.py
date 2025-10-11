@@ -58,7 +58,15 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
             return redirect('upload_issue')
         city = get_object_or_404(City, id=city_id)
         with transaction.atomic():
-            issue, _ = Issue.objects.get_or_create(city=city, date=issue_date)
+            make_global = bool(request.POST.get('is_global'))
+            # For global issues, create/find issue without binding to a city
+            if make_global:
+                issue, _ = Issue.objects.get_or_create(city=None, date=issue_date)
+            else:
+                issue, _ = Issue.objects.get_or_create(city=city, date=issue_date)
+            issue.is_global = make_global
+            issue.external_url = request.POST.get('external_url') or None
+            issue.save()
             issue.pages.all().delete()
             # Single PDF path
             first_name = (files[0].name or '').lower()
@@ -89,6 +97,9 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
 def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     city = get_object_or_404(City, slug=slug)
     issue = Issue.objects.filter(city=city).order_by('-date').first()
+    # Fallback: show most recent global issue if city has none
+    if not issue:
+        issue = Issue.objects.filter(is_global=True).order_by('-date').first()
     pages = list(issue.pages.all()) if issue else []
     # For city page: show only the first page and a link to next
     first_page = None
@@ -155,7 +166,10 @@ def article_detail(request: HttpRequest, slug: str) -> HttpResponse:
 
 def epaper_page(request: HttpRequest, city_slug: str, year: int, month: int, day: int, order: int) -> HttpResponse:
     city = get_object_or_404(City, slug=city_slug)
-    issue = get_object_or_404(Issue, city=city, date=date(year, month, day))
+    # Allow global issue to be shown on any city route
+    issue = Issue.objects.filter(city=city, date=date(year, month, day)).first()
+    if not issue:
+        issue = get_object_or_404(Issue, is_global=True, date=date(year, month, day))
     page = get_object_or_404(Page, issue=issue, order=order)
     
     # Check if the page has a valid image

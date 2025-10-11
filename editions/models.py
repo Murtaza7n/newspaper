@@ -1,6 +1,10 @@
 from django.db import models
+from django.db.models import Q
 from django.utils.text import slugify
 from django.core.validators import FileExtensionValidator
+from io import BytesIO
+from PIL import Image
+from django.core.files.base import ContentFile
 
 
 class City(models.Model):
@@ -22,21 +26,31 @@ class City(models.Model):
 
 
 class Issue(models.Model):
-    city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='issues')
+    city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='issues', null=True, blank=True)
     date = models.DateField()
+    is_global = models.BooleanField(default=False, help_text="If enabled, this issue's pages appear for all cities")
     created_at = models.DateTimeField(auto_now_add=True)
     external_url = models.URLField(blank=True, null=True, help_text="Optional link to full ePaper or external site")
 
     class Meta:
-        unique_together = ('city', 'date')
+        constraints = [
+            models.UniqueConstraint(fields=['date'], condition=Q(is_global=True), name='unique_global_issue_per_date'),
+            models.UniqueConstraint(fields=['city', 'date'], condition=Q(is_global=False), name='unique_city_issue_per_date'),
+        ]
         ordering = ['-date', '-id']
 
     def __str__(self) -> str:
-        return f"{self.city.name} - {self.date.isoformat()}"
+        city_name = self.city.name if getattr(self, 'city', None) else 'Global'
+        return f"{city_name} - {self.date.isoformat()}"
 
 
 def page_image_upload_to(instance: 'Page', filename: str) -> str:
-    return f"issues/{instance.issue.city.slug}/{instance.issue.date.isoformat()}/pages/{instance.order:03d}_{filename}"
+    issue = instance.issue
+    # Support global issues without a city
+    city_slug = getattr(getattr(issue, 'city', None), 'slug', None) or 'global'
+    issue_date = issue.date.isoformat() if getattr(issue, 'date', None) else 'unknown-date'
+    order = instance.order if getattr(instance, 'order', None) else 1
+    return f"issues/{city_slug}/{issue_date}/pages/{order:03d}_{filename}"
 
 
 class Page(models.Model):
@@ -50,6 +64,121 @@ class Page(models.Model):
 
     def __str__(self) -> str:
         return f"{self.issue} - Page {self.order}"
+
+    def save(self, *args, **kwargs):
+        # Pre-save compression so the stored file is already reduced
+        try:
+            if self.image:
+                # Read uploaded bytes (works for InMemoryUploadedFile and File)
+                file_obj = self.image
+                if hasattr(file_obj, 'open'):
+                    file_obj.open('rb')
+                data = file_obj.read()
+                if hasattr(file_obj, 'close'):
+                    file_obj.close()
+                if data and len(data) > 500 * 1024:
+                    reduced = self._compress_bytes_to_target_kb(data, 500)
+                    if reduced and len(reduced) < len(data):
+                        base_name = self.image.name.rsplit('.', 1)[0]
+                        new_name = f"{base_name}.jpg"
+                        self.image.save(new_name, ContentFile(reduced), save=False)
+        except Exception:
+            # If compression fails, keep original to avoid breaking save flow
+            pass
+        super().save(*args, **kwargs)
+
+    def _compress_image_to_target_kb(self, target_kb: int) -> None:
+        if not self.image:
+            return
+        # Load existing image from storage
+        self.image.open('rb')
+        try:
+            img = Image.open(self.image)
+        finally:
+            self.image.close()
+
+        # Always work in RGB for JPEG
+        if img.mode in ('RGBA', 'P'):
+            img = img.convert('RGB')
+
+        target_bytes = target_kb * 1024
+
+        # Helper to encode with a given quality
+        def encode(jpeg_quality: int, source_img: Image.Image) -> bytes:
+            buf = BytesIO()
+            source_img.save(buf, format='JPEG', quality=jpeg_quality, optimize=True, progressive=True)
+            return buf.getvalue()
+
+        # Try qualities first without resizing
+        for q in (85, 75, 65, 55, 45, 40):
+            data = encode(q, img)
+            if len(data) <= target_bytes:
+                self._replace_image_with_bytes(data)
+                return
+
+        # If still too big, downscale in steps until under target or we hit a minimum size
+        max_side = max(img.width, img.height)
+        min_side_limit = 700  # don't go below ~700px on the long edge
+        scale = 0.9
+        work_img = img
+        while max(work_img.width, work_img.height) > min_side_limit:
+            new_w = int(work_img.width * scale)
+            new_h = int(work_img.height * scale)
+            if new_w < 1 or new_h < 1:
+                break
+            work_img = work_img.resize((new_w, new_h), Image.LANCZOS)
+            for q in (85, 75, 65, 55, 45, 40):
+                data = encode(q, work_img)
+                if len(data) <= target_bytes:
+                    self._replace_image_with_bytes(data)
+                    return
+
+        # Last resort: save the smallest we achieved if it's smaller than current
+        smallest = encode(40, work_img)
+        current_size = getattr(self.image, 'size', None)
+        if current_size is None or len(smallest) < current_size:
+            self._replace_image_with_bytes(smallest)
+
+    def _replace_image_with_bytes(self, data: bytes) -> None:
+        base_name = self.image.name.rsplit('.', 1)[0]
+        new_name = f"{base_name}.jpg"
+        self.image.save(new_name, ContentFile(data), save=False)
+        super().save(update_fields=['image'])
+
+    def _compress_bytes_to_target_kb(self, data: bytes, target_kb: int) -> bytes | None:
+        try:
+            img = Image.open(BytesIO(data))
+        except Exception:
+            return None
+        if img.mode in ('RGBA', 'P'):
+            img = img.convert('RGB')
+        target_bytes = target_kb * 1024
+
+        def encode(q: int, im: Image.Image) -> bytes:
+            buf = BytesIO()
+            im.save(buf, format='JPEG', quality=q, optimize=True, progressive=True)
+            return buf.getvalue()
+
+        for q in (85, 75, 65, 55, 45, 40):
+            out = encode(q, img)
+            if len(out) <= target_bytes:
+                return out
+
+        work = img
+        min_side = 700
+        while max(work.width, work.height) > min_side:
+            new_w = int(work.width * 0.9)
+            new_h = int(work.height * 0.9)
+            if new_w < 1 or new_h < 1:
+                break
+            work = work.resize((new_w, new_h), Image.LANCZOS)
+            for q in (85, 75, 65, 55, 45, 40):
+                out = encode(q, work)
+                if len(out) <= target_bytes:
+                    return out
+
+        smallest = encode(40, work)
+        return smallest if len(smallest) < len(data) else None
 
 
 class PageHotspot(models.Model):

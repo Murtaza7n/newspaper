@@ -142,10 +142,8 @@ CACHES = {
     }
 }
 
-# Disable browser caching for development (remove in production)
-if DEBUG:
-    MIDDLEWARE.insert(0, 'django.middleware.cache.UpdateCacheMiddleware')
-    MIDDLEWARE.append('django.middleware.cache.FetchFromCacheMiddleware')
+# Development caching disabled to ensure new content (e.g., cities) appears immediately
+# If needed later, re-enable cache middleware explicitly.
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
