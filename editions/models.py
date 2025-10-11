@@ -66,25 +66,27 @@ class Page(models.Model):
         return f"{self.issue} - Page {self.order}"
 
     def save(self, *args, **kwargs):
-        # Pre-save compression so the stored file is already reduced
-        try:
-            if self.image:
-                # Read uploaded bytes (works for InMemoryUploadedFile and File)
-                file_obj = self.image
-                if hasattr(file_obj, 'open'):
-                    file_obj.open('rb')
-                data = file_obj.read()
-                if hasattr(file_obj, 'close'):
-                    file_obj.close()
-                if data and len(data) > 500 * 1024:
-                    reduced = self._compress_bytes_to_target_kb(data, 500)
-                    if reduced and len(reduced) < len(data):
-                        base_name = self.image.name.rsplit('.', 1)[0]
-                        new_name = f"{base_name}.jpg"
-                        self.image.save(new_name, ContentFile(reduced), save=False)
-        except Exception:
-            # If compression fails, keep original to avoid breaking save flow
-            pass
+        # Pre-save compression - only if image is uploaded and > 500KB
+        if self.image and hasattr(self.image, 'size') and self.image.size and self.image.size > 500 * 1024:
+            try:
+                # Read the uploaded file data
+                if hasattr(self.image, 'read'):
+                    self.image.seek(0)  # Reset file pointer
+                    data = self.image.read()
+                    self.image.seek(0)  # Reset for Django to read again
+                    
+                    if data and len(data) > 500 * 1024:
+                        reduced = self._compress_bytes_to_target_kb(data, 500)
+                        if reduced and len(reduced) < len(data):
+                            # Create new filename with .jpg extension
+                            base_name = self.image.name.rsplit('.', 1)[0] if '.' in self.image.name else self.image.name
+                            new_name = f"{base_name}.jpg"
+                            # Replace the file content
+                            self.image.file = ContentFile(reduced)
+                            self.image.name = new_name
+            except Exception as e:
+                # Log error but don't break the save process
+                print(f"Image compression failed: {e}")
         super().save(*args, **kwargs)
 
     def _compress_image_to_target_kb(self, target_kb: int) -> None:
