@@ -29,17 +29,19 @@ body {
 /* Optional: soften background behind cards */
 .card {
   background: rgba(255,255,255,0.96);
+  border: none !important; /* remove heavy borders */
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
 }
 
 .city-card {
-  border: 6px solid #e5e5e5;
+  border: none !important; /* card edges borderless; separation by gap */
   box-sizing: border-box;
   transition: border-color 180ms ease, border-width 180ms ease;
 }
 
 .city-card:hover {
-  border-color: #000;
-  border-width: 10px;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(11,25,52,0.18);
 }
 
 /* City grid responsiveness */
@@ -61,5 +63,20 @@ body {
   .city-grid { grid-template-columns: 1fr; }
   .logo-wrap img { max-width: 90px; }
 }
+
+/* Remove solid borders on layout boxes; keep subtle separation via shadows */
+.left-sidebar, .right-sidebar, .center-content, .sidebar-box, .article, .video-item, .featured-article, .featured-video {
+  border: none !important;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+
+/* Keep only partition borders (section headers, separators) */
+.sidebar-box h3, .section-bar {
+  border: none !important;
+}
+
+/* Remove inline image borders in page views */
+.center-content .pages img { border: none !important; }
+.featured-article img, .video-item img, .article img { border: none !important; }
 
 
