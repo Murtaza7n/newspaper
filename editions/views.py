@@ -8,6 +8,7 @@ from .models import City, Issue, Page, Document, Article, Video
 from django.core.files.base import ContentFile
 from django.conf import settings
 from django.shortcuts import redirect
+from django.contrib import messages
 
 
 def homepage(request: HttpRequest) -> HttpResponse:
@@ -71,15 +72,19 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
             # Single PDF path
             first_name = (files[0].name or '').lower()
             if len(files) == 1 and first_name.endswith('.pdf'):
-                import fitz  # PyMuPDF
-                pdf_file = files[0]
-                doc = fitz.open(stream=pdf_file.read(), filetype='pdf')
-                for page_index in range(doc.page_count):
-                    page = doc.load_page(page_index)
-                    pix = page.get_pixmap(dpi=200)
-                    image_bytes = pix.tobytes('png')
-                    page_obj = Page(issue=issue, order=page_index + 1)
-                    page_obj.image.save(f"page_{page_index + 1}.png", ContentFile(image_bytes), save=True)
+                try:
+                    import fitz  # PyMuPDF
+                    pdf_file = files[0]
+                    doc = fitz.open(stream=pdf_file.read(), filetype='pdf')
+                    for page_index in range(doc.page_count):
+                        page = doc.load_page(page_index)
+                        pix = page.get_pixmap(dpi=200)
+                        image_bytes = pix.tobytes('png')
+                        page_obj = Page(issue=issue, order=page_index + 1)
+                        page_obj.image.save(f"page_{page_index + 1}.png", ContentFile(image_bytes), save=True)
+                except Exception:
+                    messages.error(request, "PDF processing is not available on the server. Please upload page images instead of a PDF.")
+                    return redirect('upload_issue')
             else:
                 # Treat provided files as images; save in provided order
                 order = 1

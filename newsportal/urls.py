@@ -20,6 +20,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 from editions import views as ed_views
 
+# Custom error handlers (defined in newsportal.views)
+handler400 = 'newsportal.views.error_400'
+handler403 = 'newsportal.views.error_403'
+handler404 = 'newsportal.views.error_404'
+handler500 = 'newsportal.views.error_500'
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', ed_views.homepage, name='homepage'),
