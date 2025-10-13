@@ -2,6 +2,7 @@
 body {
   background: url('/static/home-bg.jpg') no-repeat center top fixed;
   background-size: cover;
+  overflow-x: hidden; /* prevent horizontal scroll on all pages */
 }
 
 .site-header { 

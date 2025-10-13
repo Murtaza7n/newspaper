@@ -258,7 +258,7 @@
         }
     </style>
 </head>
-<body>
+<body style="min-height:100vh; display:flex; flex-direction:column;">
 <header>
     <div><strong>NewsPortal</strong></div>
     <nav>
@@ -267,7 +267,7 @@
     </nav>
 </header>
 
-<div class="wrap">
+<div class="wrap" style="flex:1 0 auto;">
     <div class="main-container">
         <!-- Left Sidebar - Featured Content -->
         <div class="left-sidebar">
@@ -610,5 +610,6 @@ function openVideo(url) {
     window.open(url, '_blank');
 }
 </script>
+{% include 'partials/footer.html' %}
 </body>
 </html>

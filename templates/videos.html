@@ -29,16 +29,10 @@
             window.location.search = params.toString();
         }
     </script>
-    </head>
-<body>
-<header>
-    <div><strong>NewsPortal</strong></div>
-    <nav>
-        <a href="/" style="color:#fff; margin-right:8px;">Home</a>
-        <a href="/videos/" class="active" style="color:#fff;">Videos</a>
-    </nav>
-    </header>
-<div class="wrap">
+</head>
+<body style="min-height:100vh; display:flex; flex-direction:column;">
+{% include 'partials/header.html' %}
+<div class="wrap" style="flex:1 0 auto; max-width:100%; overflow-x:hidden;">
     <div class="filters">
         <label for="city">Filter by city: </label>
         <select id="city" onchange="onCityChange(this)">
@@ -70,6 +64,7 @@
         {% endfor %}
     </div>
 </div>
+{% include 'partials/footer.html' %}
 </body>
 </html>
 
