@@ -19,6 +19,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from editions import views as ed_views
+from newsportal import views as core_views
 
 # Custom error handlers (defined in newsportal.views)
 handler400 = 'newsportal.views.error_400'
@@ -32,6 +33,7 @@ urlpatterns = [
     # Archive and Upload kept for admin use; not linked on public UI
     path('archive/', ed_views.archive, name='archive'),
     path('upload/', ed_views.upload_issue, name='upload_issue'),
+    path('about/', core_views.about, name='about'),
     path('city/<slug:slug>/', ed_views.city_detail, name='city_detail'),
     path('article/<slug:slug>/', ed_views.article_detail, name='article_detail'),
     path('epaper/<slug:city_slug>/<int:year>/<int:month>/<int:day>/<int:order>/', ed_views.epaper_page, name='epaper_page'),

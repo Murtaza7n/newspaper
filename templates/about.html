@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>About - Sanjh News</title>
+    {% load static %}
+    <link rel="stylesheet" href="/static/site.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body style="min-height:100vh; display:flex; flex-direction:column;">
+{% include 'partials/header.html' %}
+
+<main style="flex:1 0 auto;">
+    <section style="background:linear-gradient(135deg, #f8faff, #eef3ff); border-bottom:1px solid #e6ecff;">
+        <div style="max-width:1100px; margin:0 auto; padding:36px 16px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+            <img src="{% static 'sanjh-logo.jpg' %}" alt="Sanjh News" style="height:84px; width:auto; border-radius:12px; box-shadow:0 10px 26px rgba(0,0,0,.15);" />
+            <div>
+                <h1 style="margin:0 0 6px 0; font-size:28px; letter-spacing:.4px;">About Sanjh News</h1>
+                <p style="margin:0; color:#3b4765;">Truth. Timely. Trusted. Independent journalism for every city we serve.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div style="max-width:1100px; margin:0 auto; padding:24px 16px;">
+            <h2 style="margin:0 0 12px 0; font-size:20px;">Our Mission</h2>
+            <p style="line-height:1.7; color:#2b2f3a;">Sanjh News is a regional-first news platform focused on civic stories, public interest journalism, and everyday voices. We bring verified reporting and community updates across cities, including Lahore, Karachi, Islamabad, and beyond. Our newsroom blends on-ground reporting with a modern digital experience to keep you informed—fast, accurately, and without noise.</p>
+
+            <h2 style="margin:24px 0 12px 0; font-size:20px;">What We Publish</h2>
+            <ul style="margin:0; padding-left:18px; line-height:1.9; color:#2b2f3a;">
+                <li>E-paper editions with interactive pages and hotspots</li>
+                <li>Explainers, features, and opinion pieces</li>
+                <li>Short videos and interviews from the field</li>
+                <li>Community alerts and public service updates</li>
+            </ul>
+
+            <h2 style="margin:24px 0 12px 0; font-size:20px;">Connect With Us</h2>
+            <p style="line-height:1.7; color:#2b2f3a;">Follow Sanjh News on social media for real-time updates and behind-the-scenes reporting.</p>
+            <div style="display:flex; align-items:center; gap:14px; margin-top:8px;">
+                <a href="https://www.youtube.com/c/SanjhNewsChannel" target="_blank" rel="noopener" style="text-decoration:none; color:#d40000; font-weight:600;">YouTube</a>
+                <a href="https://www.linkedin.com/company/sanjhnews/?originalSubdomain=pk" target="_blank" rel="noopener" style="text-decoration:none; color:#0a66c2; font-weight:600;">LinkedIn</a>
+                <a href="https://www.instagram.com/sanjhnews/?hl=en" target="_blank" rel="noopener" style="text-decoration:none; color:#d6249f; font-weight:600;">Instagram</a>
+                <a href="https://www.facebook.com/SanjhNewsChannel/" target="_blank" rel="noopener" style="text-decoration:none; color:#1877f2; font-weight:600;">Facebook</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+{% include 'partials/footer.html' %}
+</body>
+</html>
+
+

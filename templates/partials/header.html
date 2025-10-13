@@ -1,14 +1,18 @@
 {% load static %}
-<header class="site-header" style="position: sticky; top: 0; z-index: 1000; color:#fff; padding:14px 0; box-shadow: 0 6px 20px rgba(0,0,0,0.18); background: linear-gradient(135deg, rgba(9,20,44,0.95) 0%, rgba(18,46,108,0.90) 50%, rgba(9,20,44,0.95) 100%); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(255,255,255,0.08);">
-    <div class="inner" style="max-width: 100%; margin: 0 auto; padding: 0 20px; display:flex; align-items:center; justify-content:space-between;">
-        <div class="brand" style="display:flex; align-items:center; gap:12px;">
-            <img src="{% static 'sanjh-logo.jpg' %}" alt="Sanjh News logo" style="height:64px; width:auto; border-radius:8px; display:block; box-shadow: 0 6px 18px rgba(0,0,0,0.25);" />
-            <span class="site-title" style="font-size:20px; font-weight:800; letter-spacing:0.4px; text-transform:uppercase;">Sanjh News</span>
-        </div>
-        <nav class="nav-links" style="display:flex; align-items:center; gap:6px;">
-            <a href="/" style="color:#e6eaf4; text-decoration:none; margin: 0 4px; padding:8px 12px; border-radius:8px; transition: all .2s ease; border:1px solid transparent;">Home</a>
-            <a href="/articles/" style="color:#e6eaf4; text-decoration:none; margin: 0 4px; padding:8px 12px; border-radius:8px; transition: all .2s ease; border:1px solid transparent;">Articles</a>
-            <a href="/videos/" style="color:#e6eaf4; text-decoration:none; margin: 0 4px; padding:8px 12px; border-radius:8px; transition: all .2s ease; border:1px solid transparent;">Videos</a>
+<header class="site-header" style="position:sticky; top:0; z-index:1000; color:#eaf0ff; padding:12px 0; box-shadow:0 8px 30px rgba(2,12,32,.35); background: radial-gradient(1200px 400px at 10% -20%, rgba(255,255,255,.06), transparent), linear-gradient(135deg, #0b1934 0%, #142a57 55%, #0b1934 100%); border-bottom:1px solid rgba(255,255,255,0.08); backdrop-filter: blur(10px);">
+    <div class="inner" style="max-width:1200px; margin:0 auto; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <a href="/" class="brand" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:inherit;">
+            <img src="{% static 'sanjh-logo.jpg' %}" alt="Sanjh News logo" style="height:56px; width:auto; border-radius:10px; display:block; box-shadow:0 8px 24px rgba(0,0,0,.35);" />
+            <div style="display:flex; flex-direction:column; line-height:1.05;">
+                <span style="font-size:22px; font-weight:800; letter-spacing:.5px; text-transform:uppercase;">Sanjh News</span>
+                <span style="font-size:12px; opacity:.85; letter-spacing:.8px;">Truth. Timely. Trusted.</span>
+            </div>
+        </a>
+        <nav class="nav-links" style="display:flex; align-items:center; gap:8px;">
+            <a href="/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">Home</a>
+            <a href="/articles/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">Articles</a>
+            <a href="/videos/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">Videos</a>
+            <a href="/about/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">About</a>
         </nav>
     </div>
 </header>
