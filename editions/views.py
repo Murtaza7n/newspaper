@@ -16,12 +16,20 @@ def homepage(request: HttpRequest) -> HttpResponse:
     city_cards = []
     for c in cities:
         preview_url = None
+        # Prefer latest issue for the city
         issue = Issue.objects.filter(city=c).order_by('-date').first()
+        if not issue:
+            # Fallback to latest global issue if city has none
+            issue = Issue.objects.filter(is_global=True).order_by('-date').first()
         if issue:
             first_page = issue.pages.order_by('order').first()
             if first_page and first_page.image:
-                preview_url = first_page.image.url
-        # Fallback to city image only (avoid using document file as an image)
+                try:
+                    if first_page.image.url:
+                        preview_url = first_page.image.url
+                except (ValueError, AttributeError):
+                    preview_url = None
+        # Fallback to city image
         if not preview_url and c.image:
             preview_url = c.image.url
         city_cards.append({ 'city': c, 'preview_url': preview_url })
@@ -56,6 +64,7 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
         issue_date = request.POST.get('date')
         files = request.FILES.getlist('files')
         if not files:
+            messages.error(request, "Please select at least one file to upload.")
             return redirect('upload_issue')
         city = get_object_or_404(City, id=city_id)
         with transaction.atomic():
@@ -75,7 +84,11 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
                 try:
                     import fitz  # PyMuPDF
                     pdf_file = files[0]
-                    doc = fitz.open(stream=pdf_file.read(), filetype='pdf')
+                    pdf_bytes = pdf_file.read()
+                    if not pdf_bytes:
+                        messages.error(request, "Uploaded PDF is empty.")
+                        return redirect('upload_issue')
+                    doc = fitz.open(stream=pdf_bytes, filetype='pdf')
                     for page_index in range(doc.page_count):
                         page = doc.load_page(page_index)
                         pix = page.get_pixmap(dpi=200)
@@ -83,15 +96,24 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
                         page_obj = Page(issue=issue, order=page_index + 1)
                         page_obj.image.save(f"page_{page_index + 1}.png", ContentFile(image_bytes), save=True)
                 except Exception:
-                    messages.error(request, "PDF processing is not available on the server. Please upload page images instead of a PDF.")
+                    messages.error(request, "PDF processing failed on the server. Please upload page images instead of a PDF.")
                     return redirect('upload_issue')
             else:
                 # Treat provided files as images; save in provided order
-                order = 1
-                for f in files:
-                    page_obj = Page(issue=issue, order=order)
-                    page_obj.image.save(f.name, f, save=True)
-                    order += 1
+                try:
+                    order = 1
+                    for f in files:
+                        if not getattr(f, 'name', None):
+                            continue
+                        page_obj = Page(issue=issue, order=order)
+                        page_obj.image.save(f.name, f, save=True)
+                        order += 1
+                    if order == 1:
+                        messages.error(request, "No valid image files were provided.")
+                        return redirect('upload_issue')
+                except Exception:
+                    messages.error(request, "One or more images failed to upload. Please verify the files and try again.")
+                    return redirect('upload_issue')
         return redirect(reverse('homepage') + f"?city={city.slug}")
     return render(request, 'upload.html', {
         'cities': cities,

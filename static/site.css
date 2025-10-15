@@ -22,7 +22,7 @@ body {
   justify-content: space-between;
 }
 .brand { font-weight: 700; letter-spacing: .5px; font-size: 20px; }
-.brand img { height: 28px; width: auto; display:block; }
+.brand img { height: 53px; width: auto; display:block; }
 .nav-links a { color: #fff; text-decoration: none; margin-left: 12px; padding: 6px 10px; border-radius: 6px; transition: background 150ms ease; }
 .nav-links a:hover { background: rgba(255,255,255,0.12); }
 
