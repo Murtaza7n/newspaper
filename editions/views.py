@@ -102,8 +102,11 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
                 # Treat provided files as images; save in provided order
                 try:
                     order = 1
-                    for f in files:
+                    max_pages = 50  # reasonable cap to prevent abuse
+                    for f in files[:max_pages]:
                         if not getattr(f, 'name', None):
+                            continue
+                        if not any(f.name.lower().endswith(ext) for ext in ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff']):
                             continue
                         page_obj = Page(issue=issue, order=order)
                         page_obj.image.save(f.name, f, save=True)
