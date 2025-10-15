@@ -36,12 +36,13 @@ body {
 .city-card {
   border: none !important; /* card edges borderless; separation by gap */
   box-sizing: border-box;
-  transition: border-color 180ms ease, border-width 180ms ease;
+  transition: border-color 220ms ease, border-width 220ms ease, box-shadow 220ms ease, transform 220ms ease;
 }
 
 .city-card:hover {
-  border: none !important;
-  box-shadow: 0 4px 14px rgba(11,25,52,0.18);
+  border: 8px solid #000 !important;
+  box-shadow: 0 8px 24px rgba(11,25,52,0.22);
+  transform: translateY(-2px);
 }
 
 /* City grid responsiveness */
