@@ -10,9 +10,7 @@ body {
   color: #fff;
   padding: 10px 20px;
   border-bottom: 1px solid #081126;
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  position: static;
 }
 .site-header .inner {
   max-width: 1200px;
