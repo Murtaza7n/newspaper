@@ -2,10 +2,12 @@
 <html>
 <head>
     <meta charset="utf-8" />
-    <title>{{ city.name }} - NewsPortal</title>
+    <title>{{ city.name }} - Sanjh News</title>
+    {% load static %}
+    <link rel="stylesheet" href="/static/site.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; overflow-x: hidden; }
-        header { background:#0b1934; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
+        body { font-family: "Inter", Arial, sans-serif; margin: 0; overflow-x: hidden; }
         .wrap { padding: 8px; display:flex; justify-content:center; }
         
         /* 3-Column Layout - No horizontal scroll */

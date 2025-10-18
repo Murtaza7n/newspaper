@@ -103,19 +103,43 @@ def upload_issue(request: HttpRequest) -> HttpResponse:
                 try:
                     order = 1
                     max_pages = 50  # reasonable cap to prevent abuse
+                    compression_success_count = 0
+                    compression_fail_count = 0
+                    
                     for f in files[:max_pages]:
                         if not getattr(f, 'name', None):
                             continue
                         if not any(f.name.lower().endswith(ext) for ext in ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff']):
                             continue
+                        
                         page_obj = Page(issue=issue, order=order)
+                        original_size = f.size if hasattr(f, 'size') else 0
+                        
+                        # Save the page - compression happens automatically in the model's save method
                         page_obj.image.save(f.name, f, save=True)
+                        
+                        # Check if compression was successful
+                        if hasattr(page_obj.image, 'size') and page_obj.image.size:
+                            final_size = page_obj.image.size
+                            if original_size > 500 * 1024 and final_size <= 500 * 1024:
+                                compression_success_count += 1
+                            elif original_size > 500 * 1024 and final_size > 500 * 1024:
+                                compression_fail_count += 1
+                        
                         order += 1
+                    
                     if order == 1:
                         messages.error(request, "No valid image files were provided.")
                         return redirect('upload_issue')
-                except Exception:
-                    messages.error(request, "One or more images failed to upload. Please verify the files and try again.")
+                    
+                    # Provide feedback about compression
+                    if compression_success_count > 0:
+                        messages.success(request, f"Successfully compressed {compression_success_count} image(s) to under 500KB.")
+                    if compression_fail_count > 0:
+                        messages.warning(request, f"Warning: {compression_fail_count} image(s) could not be compressed to 500KB and may be large.")
+                    
+                except Exception as e:
+                    messages.error(request, f"One or more images failed to upload: {str(e)}. Please verify the files and try again.")
                     return redirect('upload_issue')
         return redirect(reverse('homepage') + f"?city={city.slug}")
     return render(request, 'upload.html', {

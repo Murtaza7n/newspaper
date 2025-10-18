@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Contact - Sanjh News</title>
+    {% load static %}
+    <link rel="stylesheet" href="/static/site.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body { font-family: "Inter", Arial, sans-serif; margin: 0; overflow-x: hidden; background-color: #f5f5f5; }
+        .site-header { position: sticky; top: 0; z-index: 1000; color:#f3f6ff; padding:26px 0; box-shadow:0 8px 30px rgba(2,12,32,.28); background: radial-gradient(1200px 400px at 10% -20%, rgba(255,255,255,.10), transparent), linear-gradient(135deg, #1a2d5f 0%, #274a8f 55%, #1a2d5f 100%); border-bottom:1px solid rgba(255,255,255,0.12); backdrop-filter: blur(10px); }
+        .site-header .inner { max-width:1200px; margin:0 auto; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .brand { display:flex; flex-direction:column; align-items:center; gap:4px; }
+        .brand img { height:54px; width:auto; border-radius:10px; display:block; box-shadow:0 8px 24px rgba(0,0,0,.30); background: transparent; }
+        .nav-links { display:flex; align-items:center; gap:8px; }
+        .nav-links a { color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04); }
+        .nav-links a:hover { background: rgba(255,255,255,0.14); color:#ffffff; border-color: rgba(255,255,255,0.18); }
+        .nav-links a.active { background: rgba(255,255,255,0.22); color:#fff; border-color: rgba(255,255,255,0.26); }
+        
+        .contact-container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
+        .contact-header { text-align: center; margin-bottom: 60px; }
+        .contact-title { font-size: 48px; font-weight: bold; color: #333; margin: 0 0 20px 0; }
+        .contact-subtitle { font-size: 18px; color: #666; margin: 0; }
+        
+        .contact-content { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+        
+        .contact-info { display: flex; flex-direction: column; gap: 20px; }
+        .contact-card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 16px; }
+        .contact-icon { width: 48px; height: 48px; background: #007bff; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+        .contact-details h3 { margin: 0 0 8px 0; font-size: 16px; font-weight: bold; color: #333; }
+        .contact-details p { margin: 0; color: #666; font-size: 14px; }
+        
+        .contact-form-card { background: white; border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; box-sizing: border-box; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #007bff; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .submit-btn { background: #ff6b35; color: white; padding: 14px 32px; border: none; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer; transition: background-color 0.3s; }
+        .submit-btn:hover { background: #e55a2b; }
+        
+        @media (max-width: 768px) {
+            .contact-content { grid-template-columns: 1fr; gap: 40px; }
+            .contact-title { font-size: 36px; }
+            .contact-container { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body style="min-height:100vh; display:flex; flex-direction:column;">
+{% include 'partials/header.html' %}
+
+<main style="flex:1 0 auto;">
+    <div class="contact-container">
+        <div class="contact-header">
+            <h1 class="contact-title">Get In Touch</h1>
+            <p class="contact-subtitle">Ready to transform your IT infrastructure? Let's discuss your needs.</p>
+        </div>
+        
+        <div class="contact-content">
+            <div class="contact-info">
+                <div class="contact-card">
+                    <div class="contact-icon">📞</div>
+                    <div class="contact-details">
+                        <h3>Phone</h3>
+                        <p>0301-445-8149</p>
+                    </div>
+                </div>
+                
+                <div class="contact-card">
+                    <div class="contact-icon">✉️</div>
+                    <div class="contact-details">
+                        <h3>Email</h3>
+                        <p>mohsin@sbsclouds.com.pk</p>
+                    </div>
+                </div>
+                
+                <div class="contact-card">
+                    <div class="contact-icon">📍</div>
+                    <div class="contact-details">
+                        <h3>Address</h3>
+                        <p>225-Mehran lock Allama Iqbal Town Lahore</p>
+                    </div>
+                </div>
+                
+                <div class="contact-card">
+                    <div class="contact-icon">🕒</div>
+                    <div class="contact-details">
+                        <h3>Business Hours</h3>
+                        <p>Mon-Fri: 10AM-11PM<br>Sat: 11AM-10PM</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-form-card">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Your Name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="email" name="email" placeholder="Your Email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="tel" name="phone" placeholder="Your Phone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <select name="service" required>
+                            <option value="">Select Service</option>
+                            <option value="news">News Subscription</option>
+                            <option value="advertising">Advertising</option>
+                            <option value="partnership">Partnership</option>
+                            <option value="feedback">Feedback</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <textarea name="message" placeholder="Tell us about your project" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+{% include 'partials/footer.html' %}
+</body>
+</html>

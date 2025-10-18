@@ -1,20 +1,113 @@
 {% extends "admin/base_site.html" %}
 {% load static %}
 
+{% block extrahead %}
+{{ block.super }}
+<style>
+.file-preview { margin-top: 12px; }
+.file-item { display: flex; align-items: center; justify-content: space-between; padding: 8px; background: #f8f9fa; border-radius: 4px; margin-bottom: 8px; }
+.file-info { display: flex; align-items: center; gap: 8px; }
+.file-name { font-weight: 500; }
+.file-size { color: #666; font-size: 12px; }
+.compression-status { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.status-tick { color: #28a745; font-weight: bold; }
+.status-cross { color: #dc3545; font-weight: bold; }
+.compression-info { background: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 4px; padding: 8px; margin-bottom: 12px; font-size: 13px; }
+</style>
+{% endblock %}
+
 {% block content %}
   <div class="app-editions module">
     <h1>{{ title }}</h1>
-    <form method="post" enctype="multipart/form-data" novalidate>
+    
+    <div class="compression-info">
+      <strong>📸 Image Compression:</strong> All uploaded images will be automatically compressed to 500KB or less. 
+      Large images will be optimized to reduce file size while maintaining quality.
+    </div>
+    
+    <form method="post" enctype="multipart/form-data" novalidate id="uploadForm">
       {% csrf_token %}
       <fieldset class="module aligned">
         {{ form.as_p }}
+        <div id="filePreview" class="file-preview"></div>
       </fieldset>
       <div class="submit-row">
-        <input type="submit" value="Upload" class="default" />
+        <input type="submit" value="Upload" class="default" id="submitBtn" />
         <a href=".." class="button cancel-link">Cancel</a>
       </div>
     </form>
   </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.querySelector('input[type="file"]');
+    const filePreview = document.getElementById('filePreview');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (fileInput) {
+        fileInput.addEventListener('change', function() {
+            const files = Array.from(this.files);
+            filePreview.innerHTML = '';
+            
+            if (files.length === 0) {
+                return;
+            }
+            
+            let needsCompression = false;
+            
+            files.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                const fileInfo = document.createElement('div');
+                fileInfo.className = 'file-info';
+                
+                const fileName = document.createElement('div');
+                fileName.className = 'file-name';
+                fileName.textContent = file.name;
+                
+                const fileSize = document.createElement('div');
+                fileSize.className = 'file-size';
+                fileSize.textContent = formatFileSize(file.size);
+                
+                const compressionStatus = document.createElement('div');
+                compressionStatus.className = 'compression-status';
+                
+                if (file.type.startsWith('image/')) {
+                    if (file.size <= 500 * 1024) {
+                        compressionStatus.innerHTML = '<span class="status-tick">✓</span> Ready to upload';
+                    } else {
+                        compressionStatus.innerHTML = '<span class="status-cross">✗</span> Will compress to 500KB';
+                        needsCompression = true;
+                    }
+                } else {
+                    compressionStatus.innerHTML = '<span class="status-tick">✓</span> PDF file';
+                }
+                
+                fileInfo.appendChild(fileName);
+                fileInfo.appendChild(fileSize);
+                fileItem.appendChild(fileInfo);
+                fileItem.appendChild(compressionStatus);
+                filePreview.appendChild(fileItem);
+            });
+            
+            if (needsCompression) {
+                submitBtn.value = 'Upload & Compress';
+            } else {
+                submitBtn.value = 'Upload';
+            }
+        });
+    }
+    
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+});
+</script>
 {% endblock %}
 
 

@@ -58,14 +58,9 @@
         }
     </style>
 </head>
-<body>
-<header>
-    <div><strong>{{ city.name }}</strong> — {{ issue.date }} — Page {{ page.order }}</div>
-    <nav>
-        <a href="/" style="color:#fff; margin-right:10px;">Home</a>
-        <a href="{% url 'city_detail' slug=city.slug %}" style="color:#fff;">Back to City</a>
-    </nav>
-</header>
+<body style="min-height:100vh; display:flex; flex-direction:column;">
+{% include 'partials/header.html' %}
+<main style="flex:1 0 auto;">
 <div class="wrap">
     <div class="sheet">
         {% if page.image %}
@@ -115,6 +110,8 @@
         ">End of Edition</span>
     {% endif %}
     </div>
+</main>
+{% include 'partials/footer.html' %}
 </body>
 </html>
 

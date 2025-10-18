@@ -1,4 +1,6 @@
 from django.shortcuts import render
+from django.http import HttpResponse
+from django.contrib import messages
 
 
 def error_400(request, exception):
@@ -19,5 +21,20 @@ def error_500(request):
 
 def about(request):
     return render(request, 'about.html')
+
+
+def contact(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        service = request.POST.get('service')
+        message = request.POST.get('message')
+        
+        # Here you would typically save to database or send email
+        # For now, we'll just show a success message
+        messages.success(request, 'Thank you for your message! We will get back to you soon.')
+        
+    return render(request, 'contact.html')
 
 

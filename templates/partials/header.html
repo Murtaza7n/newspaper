@@ -2,14 +2,15 @@
 <header class="site-header" style="color:#f3f6ff; padding:26px 0; box-shadow:0 8px 30px rgba(2,12,32,.28); background: radial-gradient(1200px 400px at 10% -20%, rgba(255,255,255,.10), transparent), linear-gradient(135deg, #1a2d5f 0%, #274a8f 55%, #1a2d5f 100%); border-bottom:1px solid rgba(255,255,255,0.12); backdrop-filter: blur(10px);">
     <div class="inner" style="max-width:1200px; margin:0 auto; padding:0 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
         <a href="/" class="brand" style="display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; color:inherit;">
-            <img src="{% static 'sanjh-logo.jpg' %}?v={{ now|date:'U' }}" alt="Sanjh News logo" style="height:46px; width:auto; border-radius:10px; display:block; box-shadow:0 8px 24px rgba(0,0,0,.30);" />
+            <img src="{% static 'sanjh-logo.jpg' %}?v={{ now|date:'U' }}" alt="Sanjh News logo" style="height:54px; width:auto; border-radius:10px; display:block; box-shadow:0 8px 24px rgba(0,0,0,.30); background: transparent;" />
             <span style="display:block; text-align:center; font-size:12px; opacity:.92; letter-spacing:.6px; line-height:1.1;">Truth. Timely. Trusted.</span>
         </a>
         <nav class="nav-links" style="display:flex; align-items:center; gap:8px;">
+            <a href="/about/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">About</a>
             <a href="/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">Home</a>
             <a href="/articles/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">Articles</a>
             <a href="/videos/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">Videos</a>
-            <a href="/about/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">About</a>
+            <a href="/contact/" style="color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);">Contact</a>
         </nav>
     </div>
 </header>

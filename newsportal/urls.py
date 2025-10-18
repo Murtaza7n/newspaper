@@ -34,6 +34,7 @@ urlpatterns = [
     path('archive/', ed_views.archive, name='archive'),
     path('upload/', ed_views.upload_issue, name='upload_issue'),
     path('about/', core_views.about, name='about'),
+    path('contact/', core_views.contact, name='contact'),
     path('city/<slug:slug>/', ed_views.city_detail, name='city_detail'),
     path('article/<slug:slug>/', ed_views.article_detail, name='article_detail'),
     path('epaper/<slug:city_slug>/<int:year>/<int:month>/<int:day>/<int:order>/', ed_views.epaper_page, name='epaper_page'),
