@@ -1,0 +1,22 @@
+# .gitlab-ci.yml
+stages:
+  - test
+
+variables:
+  # Name of your Python virtual environment directory
+  VIRTUAL_ENV: .venv
+  PATH: "$VIRTUAL_ENV/bin:$PATH"
+
+# Stage 1: Run tests
+test:
+  stage: test
+  image: python:3.10
+  before_script:
+    - python -V
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - python manage.py check  # Django sanity check
+    - python manage.py test   # Run tests (if you have them)
+  only:
+    - main
