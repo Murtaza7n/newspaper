@@ -21,7 +21,28 @@ class CityAdmin(admin.ModelAdmin):
 class PageInline(admin.TabularInline):
     model = Page
     extra = 0
-    fields = ("order", "image")
+    fields = ("order", "image", "get_file_size", "compression_status")
+    readonly_fields = ("get_file_size", "compression_status")
+    
+    def get_file_size(self, obj):
+        if obj and obj.pk and obj.image and hasattr(obj.image, 'size') and obj.image.size:
+            size_kb = obj.image.size / 1024
+            if size_kb > 500:
+                return format_html('<span style="color: #dc3545; font-weight: bold;">{:.1f} KB ⚠️</span>', size_kb)
+            else:
+                return format_html('<span style="color: #28a745; font-weight: bold;">{:.1f} KB ✅</span>', size_kb)
+        return format_html('<span style="color: #666;">No file uploaded</span>')
+    get_file_size.short_description = "File Size"
+    
+    def compression_status(self, obj):
+        if obj and obj.pk and obj.image and hasattr(obj.image, 'size') and obj.image.size:
+            size_kb = obj.image.size / 1024
+            if size_kb > 500:
+                return format_html('<span style="color: #dc3545; font-weight: bold;">❌ Over 500KB</span>')
+            else:
+                return format_html('<span style="color: #28a745; font-weight: bold;">✅ Compressed</span>')
+        return format_html('<span style="color: #666;">Will compress on save</span>')
+    compression_status.short_description = "Compression Status"
 
 
 class PageHotspotInline(admin.TabularInline):
@@ -66,6 +87,9 @@ class IssueAdmin(admin.ModelAdmin):
     list_filter = ("is_global", "city", "date")
     date_hierarchy = "date"
     inlines = [PageInline]
+    
+    class Media:
+        js = ('admin/issue_compression.js',)
 
 
 @admin.register(Page)

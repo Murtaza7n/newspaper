@@ -2,10 +2,12 @@
 <html>
 <head>
     <meta charset="utf-8" />
-    <title>{{ article.title }} - NewsPortal</title>
+    <title>{{ article.title }} - Sanjh News</title>
+    {% load static %}
+    <link rel="stylesheet" href="/static/site.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; }
-        header { background:#0b1934; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
+        body { font-family: "Inter", Arial, sans-serif; margin: 0; overflow-x: hidden; }
         .wrap { padding: 16px; display:flex; justify-content:center; }
         .container { width:100%; max-width: 900px; }
         .card { background:#fff; border:1px solid #e5e5e5; border-radius:6px; overflow:hidden; }
@@ -17,13 +19,9 @@
         .body { line-height: 1.6; white-space: pre-wrap; }
     </style>
 </head>
-<body>
-<header>
-    <div><strong>NewsPortal</strong></div>
-    <nav>
-        <a href="/" style="color:#fff; margin-right:8px;">Home</a>
-    </nav>
-</header>
+<body style="min-height:100vh; display:flex; flex-direction:column;">
+{% include 'partials/header.html' %}
+<main style="flex:1 0 auto;">
 <div class="wrap">
     <div class="container">
         <div class="card">
@@ -41,6 +39,8 @@
         </div>
     </div>
 </div>
+</main>
+{% include 'partials/footer.html' %}
 </body>
 </html>
 
