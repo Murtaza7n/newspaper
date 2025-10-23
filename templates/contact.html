@@ -16,20 +16,20 @@
         .nav-links a { color:#e6eaf4; text-decoration:none; padding:10px 14px; border-radius:10px; transition: all .2s ease; border:1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04); }
         .nav-links a:hover { background: rgba(255,255,255,0.14); color:#ffffff; border-color: rgba(255,255,255,0.18); }
         .nav-links a.active { background: rgba(255,255,255,0.22); color:#fff; border-color: rgba(255,255,255,0.26); }
-        
+
         .contact-container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
         .contact-header { text-align: center; margin-bottom: 60px; }
         .contact-title { font-size: 48px; font-weight: bold; color: #333; margin: 0 0 20px 0; }
         .contact-subtitle { font-size: 18px; color: #666; margin: 0; }
-        
+
         .contact-content { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
-        
+
         .contact-info { display: flex; flex-direction: column; gap: 20px; }
         .contact-card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 16px; }
         .contact-icon { width: 48px; height: 48px; background: #007bff; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
         .contact-details h3 { margin: 0 0 8px 0; font-size: 16px; font-weight: bold; color: #333; }
         .contact-details p { margin: 0; color: #666; font-size: 14px; }
-        
+
         .contact-form-card { background: white; border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; }
@@ -38,7 +38,7 @@
         .form-group textarea { resize: vertical; min-height: 100px; }
         .submit-btn { background: #ff6b35; color: white; padding: 14px 32px; border: none; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer; transition: background-color 0.3s; }
         .submit-btn:hover { background: #e55a2b; }
-        
+
         @media (max-width: 768px) {
             .contact-content { grid-template-columns: 1fr; gap: 40px; }
             .contact-title { font-size: 36px; }
@@ -53,59 +53,59 @@
     <div class="contact-container">
         <div class="contact-header">
             <h1 class="contact-title">Get In Touch</h1>
-            <p class="contact-subtitle">Ready to transform your IT infrastructure? Let's discuss your needs.</p>
+            <p class="contact-subtitle">For any query, please feel free to contact us.</p>
         </div>
-        
+
         <div class="contact-content">
             <div class="contact-info">
                 <div class="contact-card">
                     <div class="contact-icon">📞</div>
                     <div class="contact-details">
                         <h3>Phone</h3>
-                        <p>7848747474</p>
+                        <p>+92-300-6321246</p>
                     </div>
                 </div>
-                
+
                 <div class="contact-card">
                     <div class="contact-icon">✉️</div>
                     <div class="contact-details">
                         <h3>Email</h3>
-                        <p>mohsin@sbsclouds.com.pk</p>
+                        <p>jpnsnews@gmail.com</p>
                     </div>
                 </div>
-                
+
                 <div class="contact-card">
                     <div class="contact-icon">📍</div>
                     <div class="contact-details">
                         <h3>Address</h3>
-                        <p>225-Mehran lock Allama Iqbal Town Lahore</p>
+                        <p>Shimla Complex, Queen Mary Rd, Muhammad Nagar Garhi Shahu, Lahore.</p>
                     </div>
                 </div>
-                
+
                 <div class="contact-card">
                     <div class="contact-icon">🕒</div>
                     <div class="contact-details">
                         <h3>Business Hours</h3>
-                        <p>Mon-Fri: 10AM-11PM<br>Sat: 11AM-10PM</p>
+                        <p>Mon-Fri: 09AM-09PM<br>Sat: 09AM-2PM</p>
                     </div>
                 </div>
             </div>
-            
+
             <div class="contact-form-card">
                 <form method="post">
                     {% csrf_token %}
                     <div class="form-group">
                         <input type="text" name="name" placeholder="Your Name" required>
                     </div>
-                    
+
                     <div class="form-group">
                         <input type="email" name="email" placeholder="Your Email" required>
                     </div>
-                    
+
                     <div class="form-group">
                         <input type="tel" name="phone" placeholder="Your Phone">
                     </div>
-                    
+
                     <div class="form-group">
                         <select name="service" required>
                             <option value="">Select Service</option>
@@ -116,11 +116,11 @@
                             <option value="other">Other</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <textarea name="message" placeholder="Tell us about your project" required></textarea>
                     </div>
-                    
+
                     <button type="submit" class="submit-btn">Send Message</button>
                 </form>
             </div>
