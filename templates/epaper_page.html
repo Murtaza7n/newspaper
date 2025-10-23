@@ -73,7 +73,7 @@
             </div>
         {% endif %}
         {% for hs in page.hotspots.all %}
-            <a class="hotspot" href="{{ hs.get_target_url }}"
+            <a class="hotspot" href="{{ hs.get_target_url }}" target="_blank" rel="noopener"
                style="left: {{ hs.x_pct }}%; top: {{ hs.y_pct }}%; width: {{ hs.w_pct }}%; height: {{ hs.h_pct }}%;"></a>
         {% endfor %}
     </div>

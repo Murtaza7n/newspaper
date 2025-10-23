@@ -446,6 +446,8 @@
                                         });
                                     } else {
                                         a.href = h.url || '#';
+                                        a.target = '_blank';
+                                        a.rel = 'noopener';
                                     }
                                     if (h.title) a.title = h.title;
                                     a.style.position = 'absolute';
