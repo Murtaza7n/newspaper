@@ -300,3 +300,19 @@ class Video(models.Model):
     def __str__(self) -> str:
         return self.title
 
+
+class Advertisement(models.Model):
+    """Advertisement model for rotating ads on the website"""
+    title = models.CharField(max_length=200, help_text="Ad title for admin reference")
+    image = models.ImageField(upload_to='advertisements/', help_text="Advertisement image (JPG, PNG, GIF, WebP supported)")
+    link_url = models.URLField(blank=True, help_text="Optional link when ad is clicked")
+    is_active = models.BooleanField(default=True, help_text="Show this advertisement")
+    order = models.PositiveIntegerField(default=0, help_text="Display order (0 = first)")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', '-created_at']
+
+    def __str__(self) -> str:
+        return f"{self.title} ({'Active' if self.is_active else 'Inactive'})"

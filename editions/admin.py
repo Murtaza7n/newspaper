@@ -4,7 +4,7 @@ from django.urls import path
 from django.shortcuts import redirect, render
 from django.db import transaction
 from django.core.files.base import ContentFile
-from .models import City, Article, Issue, Page, PageHotspot, Document, Video
+from .models import City, Article, Issue, Page, PageHotspot, Document, Video, Advertisement
 from django import forms
 from django.core.exceptions import ValidationError
 from .forms import IssueUploadForm
@@ -143,5 +143,42 @@ class DocumentAdmin(admin.ModelAdmin):
     list_filter = ("city", "uploaded_at")
     search_fields = ("name",)
     fields = ("city", "name", "file")
+
+
+@admin.register(Advertisement)
+class AdvertisementAdmin(admin.ModelAdmin):
+    list_display = ("title", "is_active", "order", "created_at", "image_preview")
+    list_filter = ("is_active", "created_at")
+    list_editable = ("is_active", "order")
+    search_fields = ("title",)
+    fields = ("title", "image", "link_url", "is_active", "order", "image_preview")
+    
+    class Media:
+        css = {
+            'all': ('admin/advertisement.css',)
+        }
+    readonly_fields = ("image_preview",)
+    
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        # Add help text to the image field
+        if 'image' in form.base_fields:
+            form.base_fields['image'].help_text = "Upload JPG, PNG, GIF, or WebP images. GIF animations will play automatically in the ad rotation."
+        return form
+    ordering = ("order", "-created_at")
+    
+    def image_preview(self, obj):
+        if getattr(obj, 'image', None) and getattr(obj.image, 'url', None):
+            # Check if it's a GIF file
+            is_gif = obj.image.name.lower().endswith('.gif') if obj.image.name else False
+            gif_indicator = " 🎬" if is_gif else ""
+            return format_html(
+                '<img src="{}" style="max-width:200px; height:auto; display:block; border:1px solid #ddd; border-radius:4px;" />'
+                '<div style="font-size:12px; color:#666; margin-top:4px;">{}</div>', 
+                obj.image.url, 
+                f"GIF Animation{gif_indicator}" if is_gif else "Static Image"
+            )
+        return format_html('<div style="color:#666;">No image uploaded yet. Upload an image and save to see the preview here.</div>')
+    image_preview.short_description = "Ad Preview"
 
 

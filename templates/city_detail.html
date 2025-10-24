@@ -192,13 +192,15 @@
         
         
         /* Articles Section */
-        .articles-section { margin-bottom: 12px; }
-        .section-bar { background: #8f0b0b; color: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; font-size: 14px; }
-        .articles-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding-bottom: 4px; }
-        .article { padding: 8px; border: 1px solid #e5e5e5; border-radius: 4px; background: #fff; display: flex; flex-direction: column; }
-        .article img { width: 100%; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #eee; }
-        .article h4 { margin: 6px 0 3px 0; font-size: 14px; }
-        .article p { margin: 0; color: #444; font-size: 12px; line-height: 1.3; }
+        .articles-section { margin-bottom: 22px; }
+        .section-bar { background: #8f0b0b; color: #fff; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 15px; font-weight: 600; }
+        .articles-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding-bottom: 8px; }
+        .article { padding: 0; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .article:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .article img { width: 100%; height: 120px; object-fit: cover; border-radius: 0; border: none; }
+        .article-content { padding: 12px; }
+        .article h4 { margin: 0 0 6px 0; font-size: 15px; font-weight: 600; line-height: 1.3; color: #333; }
+        .article p { margin: 0; color: #666; font-size: 13px; line-height: 1.4; }
         
         /* Ad Space */
         .ad-space { 
@@ -209,6 +211,75 @@
             border-radius: 8px; 
             text-align: center; 
             color: #666;
+        }
+        
+        /* Advertisement Styles */
+        .ad-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 300px;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .ad-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ad-item.active {
+            opacity: 1;
+        }
+        
+        .ad-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+            /* Ensure GIF animations play properly */
+            image-rendering: auto;
+        }
+        
+        .ad-link {
+            display: block;
+            width: 100%;
+            height: 100%;
+            text-decoration: none;
+        }
+        
+        .ad-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .ad-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .ad-indicator.active {
+            background: #8f0b0b;
+        }
+        
+        .ad-indicator:hover {
+            background: #666;
         }
         
         /* Navigation */
@@ -242,6 +313,12 @@
                 display: grid; 
                 grid-template-columns: 1fr 1fr; 
                 gap: 8px; 
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .articles-row {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
         
@@ -323,8 +400,10 @@
                             {% if a.image %}
                                 <img src="{{ a.image.url }}" alt="{{ a.title }}" />
                             {% endif %}
-                            <h4>{{ a.title }}</h4>
-                            {% if a.summary %}<p>{{ a.summary|truncatewords:20 }}</p>{% endif %}
+                            <div class="article-content">
+                                <h4>{{ a.title }}</h4>
+                                {% if a.summary %}<p>{{ a.summary|truncatewords:20 }}</p>{% endif %}
+                            </div>
                         </a>
                     {% endfor %}
                 </div>
@@ -334,7 +413,28 @@
             <!-- Ad Space -->
             <div class="ad-space">
                 <h3>Advertisement Space</h3>
-                <p>Your ad content goes here</p>
+                {% if advertisements %}
+                    <div id="ad-container" class="ad-container">
+                        {% for ad in advertisements %}
+                            <div class="ad-item {% if forloop.first %}active{% endif %}" data-ad-id="{{ ad.id }}">
+                                {% if ad.link_url %}
+                                    <a href="{{ ad.link_url }}" target="_blank" rel="noopener" class="ad-link">
+                                        <img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="ad-image" />
+                                    </a>
+                                {% else %}
+                                    <img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="ad-image" />
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="ad-indicators">
+                        {% for ad in advertisements %}
+                            <span class="ad-indicator {% if forloop.first %}active{% endif %}" data-ad-id="{{ ad.id }}"></span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>No active advertisements available</p>
+                {% endif %}
             </div>
             
             <!-- Newspaper Section -->
@@ -589,6 +689,70 @@
 function openVideo(url) {
     window.open(url, '_blank');
 }
+
+// Advertisement Auto-Rotation
+(function() {
+    var adContainer = document.getElementById('ad-container');
+    if (!adContainer) return;
+    
+    var adItems = adContainer.querySelectorAll('.ad-item');
+    var indicators = document.querySelectorAll('.ad-indicator');
+    var currentIndex = 0;
+    var totalAds = adItems.length;
+    
+    if (totalAds <= 1) return; // No need to rotate if only one ad
+    
+    function showAd(index) {
+        // Hide all ads
+        adItems.forEach(function(item) {
+            item.classList.remove('active');
+        });
+        
+        // Remove active from all indicators
+        indicators.forEach(function(indicator) {
+            indicator.classList.remove('active');
+        });
+        
+        // Show current ad
+        if (adItems[index]) {
+            adItems[index].classList.add('active');
+        }
+        
+        // Activate current indicator
+        if (indicators[index]) {
+            indicators[index].classList.add('active');
+        }
+    }
+    
+    function nextAd() {
+        currentIndex = (currentIndex + 1) % totalAds;
+        showAd(currentIndex);
+    }
+    
+    // Auto-rotate every 10 seconds
+    var rotationInterval = setInterval(nextAd, 10000);
+    
+    // Click on indicators to manually switch
+    indicators.forEach(function(indicator, index) {
+        indicator.addEventListener('click', function() {
+            currentIndex = index;
+            showAd(currentIndex);
+            // Reset the timer
+            clearInterval(rotationInterval);
+            rotationInterval = setInterval(nextAd, 10000);
+        });
+    });
+    
+    // Pause rotation on hover
+    adContainer.addEventListener('mouseenter', function() {
+        clearInterval(rotationInterval);
+    });
+    
+    // Resume rotation when mouse leaves
+    adContainer.addEventListener('mouseleave', function() {
+        rotationInterval = setInterval(nextAd, 10000);
+    });
+})();
 </script>
 {% include 'partials/footer.html' %}
 </body>

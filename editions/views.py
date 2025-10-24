@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from datetime import date
-from .models import City, Issue, Page, Document, Article, Video
+from .models import City, Issue, Page, Document, Article, Video, Advertisement
 from django.core.files.base import ContentFile
 from django.conf import settings
 from django.shortcuts import redirect
@@ -183,6 +183,7 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     featured_videos = list(Video.objects.filter(Q(is_global=True) | Q(city=city), is_featured=True).order_by('-created_at')[:3])
     sidebar_videos = list(Video.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:4])
     latest_document = Document.objects.filter(city=city).order_by('-uploaded_at').first()
+    advertisements = list(Advertisement.objects.filter(is_active=True).order_by('order', '-created_at'))
     doc_pages = []
     doc_is_pdf = False
     doc_is_image = False
@@ -210,6 +211,7 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
         'doc_pages': doc_pages,
         'doc_is_pdf': doc_is_pdf,
         'doc_is_image': doc_is_image,
+        'advertisements': advertisements,
     })
 
 
