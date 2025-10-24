@@ -1,6 +1,7 @@
-django==5.1.2
+django==5.2.7
 Pillow==10.4.0
 python-docx==0.8.11
 PyMySQL==1.1.1
 PyMuPDF==1.24.11
+mysqlclient==2.2.4
 #comment

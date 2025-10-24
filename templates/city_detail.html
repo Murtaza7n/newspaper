@@ -190,11 +190,6 @@
         .hotspot { position: absolute; border: 2px solid transparent; background: transparent; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; }
         .hotspot:hover { border-color: #d40000; background-color: rgba(212,0,0,0.08); }
         
-        /* Lightbox */
-        .lb-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 1000; }
-        .lb-overlay.open { display: flex; }
-        .lb-content { max-width: 95vw; max-height: 95vh; }
-        .lb-content img { max-width: 100%; max-height: 95vh; display: block; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
         
         /* Articles Section */
         .articles-section { margin-bottom: 12px; }
@@ -439,11 +434,9 @@
                                     var imageSrc = h.image || h.url || '';
                                     var isImage = imageSrc.match(/\.(jpg|jpeg|png|webp|gif|bmp|tif|tiff)(\?.*)?$/i);
                                     if(isImage){
-                                        a.href = '#';
-                                        a.addEventListener('click', function(ev){ 
-                                            ev.preventDefault(); 
-                                            openLightbox(imageSrc); 
-                                        });
+                                        a.href = imageSrc;
+                                        a.target = '_blank';
+                                        a.rel = 'noopener';
                                     } else {
                                         a.href = h.url || '#';
                                         a.target = '_blank';
@@ -551,17 +544,6 @@
                             prevBtn.addEventListener('click', function(){ updatePage(currentIndex - 1); buildThumbs(); });
                             nextBtn.addEventListener('click', function(){ updatePage(currentIndex + 1); buildThumbs(); });
 
-                            var lb = document.createElement('div');
-                            lb.className = 'lb-overlay';
-                            lb.innerHTML = '<div class="lb-content"><img alt="Preview" /></div>';
-                            document.body.appendChild(lb);
-                            var lbImg = lb.querySelector('img');
-                            lb.addEventListener('click', function(){ lb.classList.remove('open'); });
-
-                            function openLightbox(src){
-                                lbImg.src = src;
-                                lb.classList.add('open');
-                            }
 
                             renderHotspots(pagesData[0]);
                             updateButtons();
