@@ -77,6 +77,12 @@
         <div class="card">
             <h1>{{ article.title }}</h1>
             <div class="content">
+                {% if article.summary %}
+                    <div class="article-summary">{{ article.summary }}</div>
+                {% endif %}
+                {% if article.image %}
+                    <img class="article-image" src="{{ article.image.url }}" alt="{{ article.image_alt_text|default:article.title }}" loading="lazy" />
+                {% endif %}
                 <div class="meta">
                     {% if article.city %}
                         <span>📍 {{ article.city.name }}</span>
@@ -84,12 +90,6 @@
                     <span>🗓️ {{ article.created_at|date:"Y-m-d H:i" }}</span>
                     <span>🔗 /article/{{ article.slug }}/</span>
                 </div>
-                {% if article.summary %}
-                    <div class="article-summary">{{ article.summary }}</div>
-                {% endif %}
-                {% if article.image %}
-                    <img class="article-image" src="{{ article.image.url }}" alt="{{ article.image_alt_text|default:article.title }}" loading="lazy" />
-                {% endif %}
                 <div class="article-body">
                     {% for block in article_sections %}
                         {% if block.type == 'text' %}
