@@ -191,7 +191,10 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
                 next_page = valid_pages[1] if len(valid_pages) > 1 else None
                 prev_page = None  # on the city page we start from first; no previous
                 preview_pages = valid_pages[1:4]  # show next 2-3 page thumbnails
-    top_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:6])
+    top_articles = list(
+        Article.objects.filter(Q(is_global=True) | Q(city=city))
+        .order_by('-created_at')[:4]
+    )
     featured_articles = list(Article.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:3])
     featured_videos = list(Video.objects.filter(Q(is_global=True) | Q(city=city), is_featured=True).order_by('-created_at')[:3])
     sidebar_videos = list(Video.objects.filter(Q(is_global=True) | Q(city=city)).order_by('-created_at')[:4])
