@@ -347,7 +347,7 @@
                     {% for article in featured_articles %}
                     <a href="{% url 'article_detail' slug=article.slug %}" class="featured-article">
                         {% if article.image %}
-                            <img src="{{ article.image.url }}" alt="{{ article.title }}" />
+                            <img src="{{ article.image.url }}" alt="{{ article.image_alt_text|default:article.title }}" />
                         {% else %}
                             <div style="width: 60px; height: 60px; background: #f0f0f0; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #999;">📄</div>
                         {% endif %}
@@ -398,7 +398,7 @@
                     {% for a in top_articles %}
                         <a href="{% url 'article_detail' slug=a.slug %}" class="article" style="text-decoration:none; color:inherit;">
                             {% if a.image %}
-                                <img src="{{ a.image.url }}" alt="{{ a.title }}" />
+                                <img src="{{ a.image.url }}" alt="{{ a.image_alt_text|default:a.title }}" />
                             {% endif %}
                             <div class="article-content">
                                 <h4>{{ a.title }}</h4>

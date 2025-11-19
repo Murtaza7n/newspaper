@@ -260,7 +260,10 @@ class Article(models.Model):
     summary = models.TextField(blank=True)
     body = models.TextField()
     image = models.ImageField(upload_to='articles/', blank=True, null=True)
+    image_alt_text = models.CharField(max_length=255, blank=True, help_text="Custom ALT text for accessibility and SEO")
     slug = models.SlugField(max_length=220, unique=True, blank=True)
+    meta_title = models.CharField(max_length=255, blank=True, help_text="Overrides the default page title for this article")
+    meta_description = models.TextField(blank=True, help_text="Custom description used in SEO and social previews")
     is_global = models.BooleanField(default=False, help_text="Show this article on all city pages")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -282,6 +285,40 @@ class Article(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+
+class ArticleInlineImage(models.Model):
+    ALIGNMENT_CHOICES = [
+        ("center", "Centered"),
+        ("full", "Full width"),
+        ("left", "Float left"),
+        ("right", "Float right"),
+    ]
+
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='inline_images')
+    image = models.ImageField(upload_to='articles/inline/')
+    alt_text = models.CharField(max_length=255, blank=True, help_text="ALT text that describes the inline image")
+    caption = models.CharField(max_length=255, blank=True)
+    insert_at = models.PositiveIntegerField(
+        default=0,
+        help_text="Paragraph index after which this image should appear (0 = before the first paragraph).",
+    )
+    order = models.PositiveIntegerField(default=0, help_text="Ordering for images within the same paragraph slot.")
+    alignment = models.CharField(max_length=12, choices=ALIGNMENT_CHOICES, default="center")
+    use_original_size = models.BooleanField(
+        default=True,
+        help_text="Keep the uploaded width on desktop (while remaining responsive on smaller screens).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['insert_at', 'order', 'id']
+        verbose_name = "Inline image"
+        verbose_name_plural = "Inline images"
+
+    def __str__(self) -> str:
+        base = self.alt_text or self.caption or self.image.name
+        return f"{self.article.title} – {base}"
 
 
 class Video(models.Model):

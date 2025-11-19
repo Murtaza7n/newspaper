@@ -47,7 +47,7 @@
                 <h3>{{ a.title }}</h3>
                 <div class="thumb">
                     {% if a.image %}
-                        <img src="{{ a.image.url }}" alt="{{ a.title }}" />
+                        <img src="{{ a.image.url }}" alt="{{ a.image_alt_text|default:a.title }}" />
                     {% else %}
                         <span>No image</span>
                     {% endif %}

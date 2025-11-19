@@ -4,7 +4,7 @@ from django.urls import path
 from django.shortcuts import redirect, render
 from django.db import transaction
 from django.core.files.base import ContentFile
-from .models import City, Article, Issue, Page, PageHotspot, Document, Video, Advertisement
+from .models import City, Article, ArticleInlineImage, Issue, Page, PageHotspot, Document, Video, Advertisement
 from django import forms
 from django.core.exceptions import ValidationError
 from .forms import IssueUploadForm
@@ -114,12 +114,33 @@ class PageAdmin(admin.ModelAdmin):
     image_preview.short_description = "Preview"
 
 
+class ArticleInlineImageInline(admin.StackedInline):
+    model = ArticleInlineImage
+    extra = 0
+    fields = ("image", "alt_text", "caption", "alignment", "use_original_size", "insert_at", "order")
+    ordering = ("insert_at", "order")
+    verbose_name = "Inline image"
+    verbose_name_plural = "Inline images"
+
+
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
-    list_display = ("title", "city", "created_at")
-    list_filter = ("city",)
-    search_fields = ("title", "summary", "body")
-    fields = ("is_global", "city", "title", "summary", "body", "image")
+    list_display = ("title", "city", "slug", "created_at")
+    list_filter = ("city", "is_global", "created_at")
+    search_fields = ("title", "summary", "body", "meta_title", "meta_description")
+    prepopulated_fields = {"slug": ("title",)}
+    inlines = [ArticleInlineImageInline]
+    fieldsets = (
+        ("Article content", {
+            "fields": ("is_global", "city", "title", "slug", "summary", "body"),
+        }),
+        ("Primary image", {
+            "fields": ("image", "image_alt_text"),
+        }),
+        ("SEO", {
+            "fields": ("meta_title", "meta_description"),
+        }),
+    )
 
 
 @admin.register(Video)

@@ -2,21 +2,71 @@
 <html>
 <head>
     <meta charset="utf-8" />
-    <title>{{ article.title }} - Sanjh News</title>
+    <title>{{ page_title }}</title>
     {% load static %}
     <link rel="stylesheet" href="/static/site.css">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {% if meta_description %}
+        <meta name="description" content="{{ meta_description }}">
+    {% endif %}
+    {% if article.meta_title %}
+        <meta property="og:title" content="{{ article.meta_title }}">
+    {% else %}
+        <meta property="og:title" content="{{ article.title }}">
+    {% endif %}
+    {% if meta_description %}
+        <meta property="og:description" content="{{ meta_description }}">
+    {% endif %}
+    {% if article.image %}
+        <meta property="og:image" content="{{ article.image.url }}">
+    {% endif %}
     <style>
-        body { font-family: "Inter", Arial, sans-serif; margin: 0; overflow-x: hidden; }
+        body { font-family: "Inter", Arial, sans-serif; margin: 0; overflow-x: hidden; background-color:#f3f3f3; }
         .wrap { padding: 16px; display:flex; justify-content:center; }
-        .container { width:100%; max-width: 900px; }
-        .card { background:#fff; border:1px solid #e5e5e5; border-radius:6px; overflow:hidden; }
-        .card h1 { margin:0; padding:14px 16px; background:#f5f5f7; border-bottom:1px solid #e5e5e5; font-size:20px; }
-        .content { padding:16px; }
-        .meta { color:#666; font-size:13px; margin-bottom:8px; }
-        /* Centered, full-size (within container) newspaper image below the article */
-        .article-image { display:block; margin: 16px auto; max-width: 100%; height: auto; border-radius:6px; border:1px solid #eee; }
-        .body { line-height: 1.6; white-space: pre-wrap; }
+        .container { width:100%; max-width: 940px; }
+        .card { background:#fff; border:1px solid #e5e5e5; border-radius:14px; overflow:hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+        .card h1 { margin:0; padding:18px 20px; background:#0b1934; color:#fff; font-size:24px; }
+        .content { padding:20px; }
+        .meta { color:#666; font-size:13px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; }
+        .meta span { display:flex; align-items:center; gap:4px; }
+        .article-image { display:block; margin: 20px auto; width:auto; max-width:100%; height: auto; border-radius:10px; border:1px solid #ececec; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+        .article-body { line-height: 1.7; color:#1c1c1c; font-size:17px; }
+        .article-body p { margin: 0 0 18px 0; }
+        .article-summary { font-weight:600; color:#0b1934; margin-bottom:20px; line-height:1.6; }
+        .article-inline-media { margin: 26px auto; text-align:center; }
+        .article-inline-media img { display:block; width:auto; max-width:100%; height:auto; border-radius:10px; border:1px solid #e3e3e3; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+        .article-inline-media figcaption { font-size:13px; color:#555; margin-top:8px; }
+        .article-inline-media--center { max-width: 90%; }
+        .article-inline-media--original img { margin-left:auto; margin-right:auto; }
+        .article-inline-media--full { width:100%; }
+        .article-inline-media--full img { width:100%; }
+        .article-inline-media--responsive img { width:100%; }
+        .article-inline-media--original img { width:auto; }
+        .article-inline-media--left { text-align:left; }
+        .article-inline-media--right { text-align:right; }
+        .article-inline-media--left img,
+        .article-inline-media--right img {
+            max-width: min(100%, 640px);
+        }
+        .article-inline-media--left img { margin-left:0; margin-right:auto; }
+        .article-inline-media--right img { margin-right:0; margin-left:auto; }
+        @media (max-width: 640px) {
+            .card h1 { font-size:20px; }
+            .content { padding:16px; }
+            .article-body { font-size:16px; }
+            .article-inline-media,
+            .article-inline-media--left,
+            .article-inline-media--right {
+                max-width:100%;
+                text-align:center;
+            }
+            .article-inline-media--left img,
+            .article-inline-media--right img,
+            .article-inline-media--center img {
+                margin-left:auto;
+                margin-right:auto;
+            }
+        }
     </style>
 </head>
 <body style="min-height:100vh; display:flex; flex-direction:column;">
@@ -27,14 +77,33 @@
         <div class="card">
             <h1>{{ article.title }}</h1>
             <div class="content">
-                <div class="meta">{{ article.city.name }} · {{ article.created_at|date:"Y-m-d H:i" }}</div>
+                <div class="meta">
+                    {% if article.city %}
+                        <span>📍 {{ article.city.name }}</span>
+                    {% endif %}
+                    <span>🗓️ {{ article.created_at|date:"Y-m-d H:i" }}</span>
+                    <span>🔗 /article/{{ article.slug }}/</span>
+                </div>
                 {% if article.summary %}
-                    <p><strong>{{ article.summary }}</strong></p>
+                    <div class="article-summary">{{ article.summary }}</div>
                 {% endif %}
-                <div class="body">{{ article.body }}</div>
                 {% if article.image %}
-                    <img class="article-image" src="{{ article.image.url }}" alt="{{ article.title }}" />
+                    <img class="article-image" src="{{ article.image.url }}" alt="{{ article.image_alt_text|default:article.title }}" loading="lazy" />
                 {% endif %}
+                <div class="article-body">
+                    {% for block in article_sections %}
+                        {% if block.type == 'text' %}
+                            <div class="article-paragraph">{{ block.html|safe }}</div>
+                        {% elif block.type == 'image' %}
+                            <figure class="article-inline-media article-inline-media--{{ block.image.alignment }} {% if block.image.use_original_size %}article-inline-media--original{% else %}article-inline-media--responsive{% endif %}">
+                                <img src="{{ block.image.image.url }}" alt="{{ block.image.alt_text|default:article.title }}" loading="lazy" />
+                                {% if block.image.caption %}
+                                    <figcaption>{{ block.image.caption }}</figcaption>
+                                {% endif %}
+                            </figure>
+                        {% endif %}
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </div>

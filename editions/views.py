@@ -1,14 +1,20 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from django.urls import reverse
+import re
+import calendar
+from collections import defaultdict
+from datetime import date
+from typing import Dict, List
+
+from django.conf import settings
+from django.contrib import messages
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
-from datetime import date
+from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
+from django.utils.html import conditional_escape, format_html
+
 from .models import City, Issue, Page, Document, Article, Video, Advertisement
-from django.core.files.base import ContentFile
-from django.conf import settings
-from django.shortcuts import redirect
-from django.contrib import messages
 
 
 def homepage(request: HttpRequest) -> HttpResponse:
@@ -50,10 +56,17 @@ def archive(request: HttpRequest) -> HttpResponse:
     if day:
         issues = issues.filter(date__day=day)
     issues = issues.order_by('-date')
+    month_choices = [(i, calendar.month_name[i]) for i in range(1, 13)]
+    day_choices = list(range(1, 32))
     return render(request, 'archive.html', {
         'cities': cities,
         'selected_city': selected_city,
         'issues': issues,
+        'month_choices': month_choices,
+        'day_choices': day_choices,
+        'current_month': month or '',
+        'current_day': day or '',
+        'current_city': city_slug or '',
     })
 
 
@@ -215,9 +228,52 @@ def city_detail(request: HttpRequest, slug: str) -> HttpResponse:
     })
 
 
+def _build_article_sections(article: Article) -> List[Dict[str, object]]:
+    """Return ordered blocks of text and inline images for the article detail template."""
+    inline_images = list(article.inline_images.all())
+    image_slots: dict[int, list] = defaultdict(list)
+    for img in inline_images:
+        slot = max(img.insert_at, 0)
+        image_slots[slot].append(img)
+
+    raw_body = article.body or ""
+    normalized = raw_body.replace('\r\n', '\n')
+    paragraphs = [p.strip() for p in re.split(r'\n\s*\n', normalized) if p.strip()]
+
+    sections: List[Dict[str, object]] = []
+
+    def append_images(slot_index: int) -> None:
+        for inline_image in image_slots.get(slot_index, []):
+            sections.append({"type": "image", "image": inline_image})
+
+    append_images(0)
+
+    if paragraphs:
+        for idx, paragraph in enumerate(paragraphs, start=1):
+            paragraph_html = format_html("<p>{}</p>", conditional_escape(paragraph))
+            sections.append({"type": "text", "html": paragraph_html})
+            append_images(idx)
+    elif raw_body.strip():
+        paragraph_html = format_html("<p>{}</p>", conditional_escape(raw_body.strip()))
+        sections.append({"type": "text", "html": paragraph_html})
+        append_images(1)
+    else:
+        append_images(1)
+
+    return sections
+
+
 def article_detail(request: HttpRequest, slug: str) -> HttpResponse:
-    article = get_object_or_404(Article, slug=slug)
-    return render(request, 'article_detail.html', { 'article': article })
+    article = get_object_or_404(Article.objects.prefetch_related('inline_images'), slug=slug)
+    sections = _build_article_sections(article)
+    page_title = article.meta_title.strip() if article.meta_title else f"{article.title} - Sanjh News"
+    meta_description = article.meta_description.strip() if article.meta_description else (article.summary[:155] if article.summary else "")
+    return render(request, 'article_detail.html', {
+        'article': article,
+        'article_sections': sections,
+        'page_title': page_title,
+        'meta_description': meta_description,
+    })
 
 
 def epaper_page(request: HttpRequest, city_slug: str, year: int, month: int, day: int, order: int) -> HttpResponse:

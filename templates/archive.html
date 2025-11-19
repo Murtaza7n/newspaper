@@ -2,77 +2,190 @@
 <html>
 <head>
     <meta charset="utf-8" />
-    <title>Archive - NewsPortal</title>
+    <title>Archive - Sanjh News</title>
+    {% load static %}
+    <link rel="stylesheet" href="/static/site.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; }
-        header { background:#0b1934; color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
-        .wrap { padding: 16px; }
-        .grid { display:grid; grid-template-columns: 280px 1fr; gap:16px; }
-        .card { background:#fff; border:1px solid #e5e5e5; border-radius:6px; overflow:hidden; }
-        .card h3 { margin:0; padding:10px 12px; background:#f5f5f7; border-bottom:1px solid #e5e5e5; font-size:16px; }
-        .card .content { padding:12px; }
-        table { width:100%; border-collapse: collapse; }
-        th, td { padding:8px; border-bottom:1px solid #eee; text-align:left; }
-        @media (max-width: 980px){ .grid{ grid-template-columns:1fr; } }
+        body {
+            background: linear-gradient(135deg, #f8fbff, #eef2ff);
+        }
+        .archive-hero {
+            text-align: center;
+            padding: 40px 16px 20px;
+        }
+        .archive-hero h1 {
+            margin: 0 0 8px 0;
+            font-size: 32px;
+            color: #0b1934;
+        }
+        .archive-hero p {
+            margin: 0;
+            color: #4b5563;
+        }
+        .archive-grid {
+            width: min(1100px, calc(100% - 32px));
+            margin: 0 auto 48px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+        .filter-card,
+        .issues-card {
+            border-radius: 20px;
+            background: rgba(255,255,255,0.96);
+            box-shadow: 0 20px 60px rgba(15,23,42,0.12);
+            padding: 24px;
+        }
+        .filter-card h2,
+        .issues-card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            letter-spacing: 0.4px;
+            color: #0f172a;
+        }
+        .filter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .filter-form label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        .filter-form select,
+        .filter-form input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+            background: #fff;
+            font-size: 14px;
+        }
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .filter-actions button {
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: none;
+            background: #0b1934;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .filter-actions a {
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid #cbd5f5;
+            color: #0b1934;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .muted-text {
+            color: #9ca3af;
+        }
+        @media (max-width: 980px) {
+            .archive-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
-<body>
-<header>
-    <div><strong>NewsPortal</strong></div>
-    <nav>
-        <a href="/" style="color:#fff; margin-right:8px;">Home</a>
-        <a href="/videos/" style="color:#fff;">Videos</a>
-    </nav>
-</header>
-<div class="wrap">
-    <div class="grid">
-        <div class="card">
-            <h3>Filter</h3>
-            <div class="content">
-                <form method="get">
-                    <label>City</label>
-                    <select name="city" style="width:100%; padding:6px;">
-                        <option value="">All</option>
+<body style="min-height:100vh; display:flex; flex-direction:column;">
+{% include 'partials/header.html' %}
+<main style="flex:1 0 auto; padding-bottom: 32px;">
+    <section class="archive-hero">
+        <h1>Edition Archive</h1>
+        <p>Filter by city and date to jump to a past e-paper.</p>
+    </section>
+    <div class="archive-grid">
+        <div class="filter-card">
+            <h2>Filter Issues</h2>
+            <form method="get" class="filter-form">
+                <div>
+                    <label for="city">City</label>
+                    <select id="city" name="city">
+                        <option value="">All cities</option>
                         {% for c in cities %}
-                            <option value="{{ c.slug }}" {% if selected_city and selected_city.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                            <option value="{{ c.slug }}" {% if current_city == c.slug %}selected{% endif %}>{{ c.name }}</option>
                         {% endfor %}
                     </select>
-                    <div style="display:flex; gap:8px; margin-top:8px;">
-                        <select name="month" style="flex:1; padding:6px;">
-                            <option value="">Month</option>
-                            {% for m in 1|make_list %}{% endfor %}
-                            {% for m in 1|rjust:2 %}{% endfor %}
-                        </select>
-                        <input type="number" min="1" max="31" name="day" placeholder="Day" style="flex:1; padding:6px;" value="{{ request.GET.day }}" />
-                    </div>
-                    <button type="submit" style="margin-top:10px; padding:6px 10px;">Apply</button>
-                </form>
-            </div>
+                </div>
+                <div>
+                    <label for="month">Month</label>
+                    <select id="month" name="month">
+                        <option value="">Any month</option>
+                        {% for value,label in month_choices %}
+                            <option value="{{ value }}" {% if current_month == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="day">Day</label>
+                    <select id="day" name="day">
+                        <option value="">Any day</option>
+                        {% for d in day_choices %}
+                            <option value="{{ d }}" {% if current_day == d|stringformat:"s" %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit">Apply Filters</button>
+                    <a href="{% url 'archive' %}">Reset</a>
+                </div>
+            </form>
         </div>
-        <div class="card">
-            <h3>Issues</h3>
-            <div class="content">
+        <div class="issues-card">
+            <h2>Issues</h2>
+            <div class="table-scroll">
                 <table>
                     <thead>
-                        <tr><th>Date</th><th>City</th><th>Open</th></tr>
+                        <tr>
+                            <th>Date</th>
+                            <th>City</th>
+                            <th>Status</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for i in issues %}
                         <tr>
                             <td>{{ i.date }}</td>
-                            <td>{{ i.city.name }}</td>
-                            <td><a href="/?city={{ i.city.slug }}">View</a></td>
+                            <td>
+                                {% if i.city %}
+                                    {{ i.city.name }}
+                                {% elif i.is_global %}
+                                    Global
+                                {% else %}
+                                    <span class="muted-text">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if i.city %}
+                                    <a href="/city/{{ i.city.slug }}/">Open city page</a>
+                                {% elif i.is_global %}
+                                    <span class="muted-text">Global issue</span>
+                                {% else %}
+                                    <span class="muted-text">Unavailable</span>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="3">No issues found.</td></tr>
+                        <tr>
+                            <td colspan="3" class="muted-text">No issues found for this filter.</td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
-</div>
+</main>
+{% include 'partials/footer.html' %}
 </body>
 </html>
-
-
