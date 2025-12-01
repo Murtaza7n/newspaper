@@ -168,6 +168,16 @@ CACHES = {
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'  # Gmail SMTP server
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'jpnsnews@gmail.com'  # Admin email from contact page
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_PASSWORD', '')  # Set this in environment variables
+DEFAULT_FROM_EMAIL = 'jpnsnews@gmail.com'
+ADMINS = [('Admin', 'jpnsnews@gmail.com')]
+
 # Basic logging to capture errors in production and avoid silent failures
 LOGGING = {
     'version': 1,
