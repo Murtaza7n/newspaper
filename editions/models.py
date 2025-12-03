@@ -11,6 +11,10 @@ class City(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(max_length=120, unique=True, blank=True)
     image = models.ImageField(upload_to='cities/', blank=True, null=True)
+    # SEO fields
+    seo_title = models.CharField(max_length=255, blank=True, null=True, help_text="Optional SEO title (meta title)")
+    seo_description = models.TextField(blank=True, null=True, help_text="Optional SEO description")
+    seo_keywords = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated SEO keywords")
     order = models.PositiveIntegerField(default=0, help_text="Order for display on homepage (0 = first)")
 
     def save(self, *args, **kwargs):
@@ -28,6 +32,10 @@ class City(models.Model):
 class Issue(models.Model):
     city = models.ForeignKey(City, on_delete=models.CASCADE, related_name='issues', null=True, blank=True)
     date = models.DateField()
+    # SEO fields
+    seo_title = models.CharField(max_length=255, blank=True, null=True, help_text="Optional SEO title (meta title)")
+    seo_description = models.TextField(blank=True, null=True, help_text="Optional SEO description")
+    seo_keywords = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated SEO keywords")
     is_global = models.BooleanField(default=False, help_text="If enabled, this issue's pages appear for all cities")
     created_at = models.DateTimeField(auto_now_add=True)
     external_url = models.URLField(blank=True, null=True, help_text="Optional link to full ePaper or external site")
@@ -57,6 +65,10 @@ class Page(models.Model):
     issue = models.ForeignKey(Issue, on_delete=models.CASCADE, related_name='pages')
     order = models.PositiveIntegerField()
     image = models.ImageField(upload_to=page_image_upload_to)
+    # SEO fields
+    seo_title = models.CharField(max_length=255, blank=True, null=True, help_text="Optional SEO title (meta title)")
+    seo_description = models.TextField(blank=True, null=True, help_text="Optional SEO description")
+    seo_keywords = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated SEO keywords")
 
     class Meta:
         unique_together = ('issue', 'order')
@@ -237,6 +249,10 @@ class Document(models.Model):
     name = models.CharField(max_length=200)
     file = models.FileField(upload_to='documents/')
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    # SEO fields
+    seo_title = models.CharField(max_length=255, blank=True, null=True, help_text="Optional SEO title (meta title)")
+    seo_description = models.TextField(blank=True, null=True, help_text="Optional SEO description")
+    seo_keywords = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated SEO keywords")
 
     def __str__(self) -> str:
         return self.name
@@ -264,6 +280,10 @@ class Article(models.Model):
     slug = models.SlugField(max_length=220, unique=True, blank=True)
     meta_title = models.CharField(max_length=255, blank=True, help_text="Overrides the default page title for this article")
     meta_description = models.TextField(blank=True, help_text="Custom description used in SEO and social previews")
+    # Additional SEO fields
+    seo_title = models.CharField(max_length=255, blank=True, null=True, help_text="Optional SEO title (meta title)")
+    seo_description = models.TextField(blank=True, null=True, help_text="Optional SEO description")
+    seo_keywords = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated SEO keywords")
     is_global = models.BooleanField(default=False, help_text="Show this article on all city pages")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -327,6 +347,10 @@ class Video(models.Model):
     summary = models.TextField(blank=True)
     thumbnail = models.ImageField(upload_to='videos/', blank=True, null=True)
     url = models.URLField(help_text="YouTube video or channel URL")
+    # SEO fields
+    seo_title = models.CharField(max_length=255, blank=True, null=True, help_text="Optional SEO title (meta title)")
+    seo_description = models.TextField(blank=True, null=True, help_text="Optional SEO description")
+    seo_keywords = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated SEO keywords")
     is_global = models.BooleanField(default=False, help_text="Show on all city pages")
     is_featured = models.BooleanField(default=False, help_text="Show in featured section")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -344,6 +368,10 @@ class Advertisement(models.Model):
     image = models.ImageField(upload_to='advertisements/', help_text="Advertisement image (JPG, PNG, GIF, WebP supported)")
     link_url = models.URLField(blank=True, help_text="Optional link when ad is clicked")
     is_active = models.BooleanField(default=True, help_text="Show this advertisement")
+    # SEO fields
+    seo_title = models.CharField(max_length=255, blank=True, null=True, help_text="Optional SEO title (meta title)")
+    seo_description = models.TextField(blank=True, null=True, help_text="Optional SEO description")
+    seo_keywords = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated SEO keywords")
     order = models.PositiveIntegerField(default=0, help_text="Display order (0 = first)")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

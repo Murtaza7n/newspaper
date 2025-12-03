@@ -12,10 +12,19 @@ from .forms import IssueUploadForm
 
 @admin.register(City)
 class CityAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "order")
+    list_display = ("name", "slug", "seo_title", "order")
     list_editable = ("order",)
     prepopulated_fields = {"slug": ("name",)}
     ordering = ("order", "name")
+    fieldsets = (
+        (None, {
+            "fields": ("name", "slug", "image", "order"),
+        }),
+        ("SEO", {
+            "classes": ("collapse",),
+            "fields": ("seo_title", "seo_description", "seo_keywords"),
+        }),
+    )
 
 
 class PageInline(admin.TabularInline):
@@ -83,10 +92,19 @@ class IssueAdminForm(forms.ModelForm):
 @admin.register(Issue)
 class IssueAdmin(admin.ModelAdmin):
     form = IssueAdminForm
-    list_display = ("is_global", "city", "date", "created_at", "external_url")
+    list_display = ("is_global", "city", "date", "seo_title", "created_at", "external_url")
     list_filter = ("is_global", "city", "date")
     date_hierarchy = "date"
     inlines = [PageInline]
+    fieldsets = (
+        (None, {
+            "fields": ("is_global", "city", "date", "external_url"),
+        }),
+        ("SEO", {
+            "classes": ("collapse",),
+            "fields": ("seo_title", "seo_description", "seo_keywords"),
+        }),
+    )
     
     class Media:
         js = ('admin/issue_compression.js',)
@@ -94,12 +112,12 @@ class IssueAdmin(admin.ModelAdmin):
 
 @admin.register(Page)
 class PageAdmin(admin.ModelAdmin):
-    list_display = ("issue", "order")
+    list_display = ("issue", "order", "seo_title")
     list_filter = ("issue__city",)
     ordering = ("issue", "order")
     inlines = [PageHotspotInline]
     readonly_fields = ("image_preview",)
-    fields = ("issue", "order", "image", "image_preview")
+    fields = ("issue", "order", "image", "image_preview", "seo_title", "seo_description", "seo_keywords")
 
     class Media:
         css = {
@@ -125,7 +143,7 @@ class ArticleInlineImageInline(admin.StackedInline):
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
-    list_display = ("title", "city", "slug", "created_at")
+    list_display = ("title", "city", "slug", "seo_title", "created_at")
     list_filter = ("city", "is_global", "created_at")
     search_fields = ("title", "summary", "body", "meta_title", "meta_description")
     prepopulated_fields = {"slug": ("title",)}
@@ -138,17 +156,18 @@ class ArticleAdmin(admin.ModelAdmin):
             "fields": ("image", "image_alt_text"),
         }),
         ("SEO", {
-            "fields": ("meta_title", "meta_description"),
+            "classes": ("collapse",),
+            "fields": ("meta_title", "meta_description", "seo_title", "seo_description", "seo_keywords"),
         }),
     )
 
 
 @admin.register(Video)
 class VideoAdmin(admin.ModelAdmin):
-    list_display = ("title", "city", "is_global", "is_featured", "created_at", "url_preview")
+    list_display = ("title", "city", "seo_title", "is_global", "is_featured", "created_at", "url_preview")
     list_filter = ("city", "is_global", "is_featured", "created_at")
     search_fields = ("title", "summary", "url")
-    fields = ("is_global", "is_featured", "city", "title", "summary", "thumbnail", "url")
+    fields = ("is_global", "is_featured", "city", "title", "summary", "thumbnail", "url", "seo_title", "seo_description", "seo_keywords")
     readonly_fields = ("url_preview",)
     
     def url_preview(self, obj):
@@ -160,19 +179,19 @@ class VideoAdmin(admin.ModelAdmin):
 
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
-    list_display = ("name", "city", "uploaded_at")
+    list_display = ("name", "city", "seo_title", "uploaded_at")
     list_filter = ("city", "uploaded_at")
     search_fields = ("name",)
-    fields = ("city", "name", "file")
+    fields = ("city", "name", "file", "seo_title", "seo_description", "seo_keywords")
 
 
 @admin.register(Advertisement)
 class AdvertisementAdmin(admin.ModelAdmin):
-    list_display = ("title", "is_active", "order", "created_at", "image_preview")
+    list_display = ("title", "seo_title", "is_active", "order", "created_at", "image_preview")
     list_filter = ("is_active", "created_at")
     list_editable = ("is_active", "order")
     search_fields = ("title",)
-    fields = ("title", "image", "link_url", "is_active", "order", "image_preview")
+    fields = ("title", "image", "link_url", "is_active", "order", "image_preview", "seo_title", "seo_description", "seo_keywords")
     
     class Media:
         css = {
